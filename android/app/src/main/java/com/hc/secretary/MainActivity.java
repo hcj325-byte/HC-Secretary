@@ -106,8 +106,11 @@ public class MainActivity extends Activity {
                 try {
                     InputStream in = getAssets().open(path);
                     String mime = path.endsWith(".html") ? "text/html" : path.endsWith(".js") ? "application/javascript"
-                        : path.endsWith(".css") ? "text/css" : path.endsWith(".png") ? "image/png" : "application/octet-stream";
-                    return new WebResourceResponse(mime, "utf-8", in);
+                        : path.endsWith(".css") ? "text/css" : path.endsWith(".png") ? "image/png"
+                        : path.endsWith(".webp") ? "image/webp" : path.endsWith(".jpg") || path.endsWith(".jpeg") ? "image/jpeg"
+                        : path.endsWith(".gif") ? "image/gif" : "application/octet-stream";
+                    String encoding = mime.startsWith("image/") ? null : "utf-8";
+                    return new WebResourceResponse(mime, encoding, in);
                 } catch (Exception e) {
                     return empty(404, "Not Found");
                 }
