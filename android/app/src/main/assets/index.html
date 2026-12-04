@@ -13237,7 +13237,7 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
       const k = KEYS.includes(k0) ? k0 : (chief() || KEYS[0]); if (!k || typeof aff4 !== 'function') return; aff4(k, 1); banner(`<b>${escH(nm(k))}</b> · “${escH(line)}” <small>(호감 +1)</small>`, 'ok'); } catch (e) {} }
   /* 시세 업데이트: Claude 웹 검색, JSON만 받고 검증 — 못 찾은 건 이전 값 유지 */
   async function finUpdate(){ const S = finSt(), t = dkey(), U = S.upd.day === t ? S.upd : { day:t, n:0 }; if (!S.h.length) return banner('먼저 보유 종목을 넣어 주세요', 'ok');
-    if (!(typeof brProv === 'function' && brProv())) return banner('시세 자동 업데이트는 Claude 연결에서만 돼요 · 가격은 직접 입력할 수 있어요', 'ok');
+    const grokFin = (() => { try { return provOf(cfgRaw()) === 'grok'; } catch (x) { return false; } })(); if (!grokFin && !(typeof brProv === 'function' && brProv())) return banner('시세 자동 업데이트는 API 연결 후에 돼요 · 가격은 직접 입력할 수 있어요', 'ok');
     if (U.n >= FIN_UPD_MAX) return banner(`시세 업데이트는 하루 ${FIN_UPD_MAX}번까지예요`, 'ok'); if (finUpdate.busy) return; finUpdate.busy = 1; U.n++; S.upd = U; store.set(FIN, S); finRender();
     const c = cfg(), list = [...new Map(S.h.map(h => [finKey(h), h])).values()].slice(0, 20), need = list.some(h => h.cur === 'USD') || +S.cash.USD > 0;
     const sys = '너는 시세 확인 도우미다. 반드시 웹 검색으로 확인한 숫자만 쓴다. 추측·기억으로 채우지 말고, 확인 못 한 종목은 결과에서 뺀다. 출력은 설명 없이 JSON 객체 하나만.';
@@ -13246,6 +13246,11 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
     const post = async body => { const url = 'https://api.anthropic.com/v1/messages', bs = JSON.stringify(body); try { const r = await fetch(url, { method:'POST', headers:hd, body:bs }); return { ok:r.ok, status:r.status, text:await r.text() }; } catch (e) { try { if (nativeOk()) { const x = await nativeReq('POST', url, hd, bs); return { ok:x.status >= 200 && x.status < 300, status:x.status, text:x.body }; } } catch (y) {} throw e; } };
     let n = 0, miss = 0, err = '';
     try { const msgs = [{ role:'user', content:q }]; let txt = '', searched = false;
+      if (grokFin) { const url = XAI + '/chat/completions', headers = { 'content-type':'application/json', authorization:'Bearer ' + c.key }, bs = JSON.stringify({ model:gModel(c), max_tokens:1200, temperature:0, messages:[{ role:'system', content:sys }, { role:'user', content:q }] });
+        let raw = '', status = 0; try { const r = await fetch(url, { method:'POST', headers, body:bs }); status = r.status; raw = await r.text(); } catch (e) { if (nativeOk()) { const x = await nativeReq('POST', url, headers, bs); status = x.status; raw = x.body; } else throw e; }
+        if (status >= 200 && status < 300) { try { const j = JSON.parse(raw); txt = String((((j.choices || [])[0] || {}).message || {}).content || ''); searched = true; } catch (e) { err = '응답을 읽지 못했어요'; } }
+        else err = status === 401 || status === 403 ? 'API 키를 확인해 주세요' : '시세를 받지 못했어요. 잠시 뒤 다시 해 주세요';
+      } else
       for (let i = 0; i < 3; i++) { const r = await post(Object.assign({ model:'claude-sonnet-5-5', max_tokens:1500, system:sys, messages:msgs, tools:[{ type:'web_search_20250305', name:'web_search', max_uses:6 }] }));
         if (!r.ok) { err = r.status === 401 ? 'API 키를 확인해 주세요' : '시세를 받지 못했어요. 잠시 뒤 다시 해 주세요'; break; }
         let j = {}; try { j = JSON.parse(r.text || '{}'); } catch (e) { err = '응답을 읽지 못했어요'; break; } const cs = j.content || [];
@@ -20560,6 +20565,21 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
 
   /* ── g384: 저가 모델 호출 공통 — 설정 모델 우선, 실패하면 다른 모델로 재시도, 오류는 한 번 알림 ── */
   async function hk384(body){ const c = cfg(); if (!c.key) return { ok:false, err:'API 키 없음' };
+    /* Grok 연결이면 개인톡·단톡도 xAI로 */
+    if ((() => { try { return provOf(cfgRaw()) === 'grok'; } catch (x) { return false; } })()) {
+      try {
+        const model = gModel(c);
+        const payload = { model, max_tokens: body.max_tokens || 400, temperature: 0.7, messages:[{ role:'system', content: body.system || '' }].concat(body.messages || []) };
+        const url = XAI + '/chat/completions', headers = { 'content-type':'application/json', authorization:'Bearer ' + c.key }, bs = JSON.stringify(payload);
+        let raw = '', status = 0;
+        try { const r = await fetch(url, { method:'POST', headers, body:bs }); status = r.status; raw = await r.text(); }
+        catch (e) { if (nativeOk()) { const x = await nativeReq('POST', url, headers, bs); status = x.status; raw = x.body; } else throw e; }
+        if (status >= 200 && status < 300) { let t = ''; try { const j = JSON.parse(raw); t = (((j.choices || [])[0] || {}).message || {}).content || ''; } catch (x) {} t = String(t).trim(); if (t) return { ok:true, t }; }
+        const last = status + ' ' + String(raw).slice(0, 120);
+        try { window.__ai384err = last; if (!hk384.told || Date.now() - hk384.told > 10 * 60e3) { hk384.told = Date.now(); banner(/^40[13]\b/.test(last) ? '개인톡·단톡 답장을 못 받았어요 · 설정에서 API 키를 확인해 주세요' : /^(429|5\d\d)\b/.test(last) ? '지금 AI가 붐벼요 · 개인톡·단톡 답장은 잠시 뒤 다시 와요' : '연결이 잠시 불안정해요 · 개인톡·단톡 답장은 잠시 뒤 다시 와요', 'err'); } } catch (x) {}
+        return { ok:false, err:last };
+      } catch (x) { const last = String(x && x.message || x).slice(0, 120); return { ok:false, err:last }; }
+    }
     const prov = (() => { try { return store.get(K) || {}; } catch (x) { return {}; } })();
     const ms = [...new Set([body && body.__model || '', 'claude-haiku-5-5', 'claude-sonnet-5-5'].filter(Boolean))];   /* g455: 보조 생성은 Haiku 우선(직접 주고받는 것만 호출부에서 Sonnet 지정) */ let last = ''; body = Object.assign({}, body); delete body.__model;
     for (const m of ms) { try { const b = Object.assign({}, body, { model:m }); delete b.temperature;
