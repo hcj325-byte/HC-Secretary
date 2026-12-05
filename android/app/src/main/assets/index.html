@@ -12771,7 +12771,7 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
 **오늘의 체크포인트** — 위 변화가 주는 영향과 오늘 할 일·확인할 일정(지표·실적·연설, 검색으로 확인된 것) 2~3개
 마지막 줄: 실장 말투의 짧은 맺음말 한 줄`;
   async function briefGen(manual){ if (!brProv()) return; const B0 = brSt(), t = dkey(); if (B0.day === t && B0.busy && Date.now() - B0.busy < 150e3) return;
-    const n = B0.day === t ? (B0.n || 0) : 0; if (manual && n >= 3) { banner('미장 브리핑 다시 받기는 하루 3번까지예요(실패한 시도는 세지 않아요)', 'ok'); return; }
+    const n = B0.day === t ? (B0.n || 0) : 0; if (manual && n >= 3 && !(B0.err)) { banner('미장 브리핑 다시 받기는 하루 3번까지예요', 'ok'); return; } if (manual && B0.err) n = 0;
     const ch = brChief(), c = cfg(), d = new Date(), now = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일 ${hm4(d)}`;
     store.set(BR4, Object.assign({}, B0.day === t ? B0 : {}, { day:t, busy:Date.now(), n, open:manual ? 1 : 0 })); rf4();
     try {
@@ -12809,6 +12809,7 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
       }
     } catch (e) { store.set(BR4, Object.assign({}, brSt(), { day:t, busy:0, err:String(e && e.message || e) })); rf4(); return; }
     const tools = [{ type:'web_search_20250305', name:'web_search', max_uses:3 }], sys = [{ type:'text', text:BR_SYS(ch, now) + (typeof finBrief === 'function' ? finBrief() : '') }], msgs = [{ role:'user', content:`오늘(${now}) 아침 미장 브리핑을 부탁해요. 가장 최근에 마감한 미국 정규장 기준으로, 반드시 웹 검색으로 확인한 숫자만 써 주세요.` }];
+    if (String(c.key||'').indexOf('xai-')===0) { store.set(BR4, Object.assign({}, brSt(), { day:t, busy:0, err:'Grok 키인데 Claude 경로로 갔습니다. 설정에서 연결을 Grok으로 바꿔 주세요.' })); rf4(); return; }
     const hd = { 'content-type':'application/json', 'x-api-key':c.key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' };
     const post = async body => { const url = 'https://api.anthropic.com/v1/messages', bs = JSON.stringify(body); try { const r = await fetch(url, { method:'POST', headers:hd, body:bs }); return { ok:r.ok, status:r.status, text:await r.text() }; } catch (e) {
         try { if (nativeOk()) { const x = await nativeReq('POST', url, hd, bs); return { ok:x.status >= 200 && x.status < 300, status:x.status, text:x.body }; } } catch (y) {}
@@ -22723,7 +22724,7 @@ ${yc ? `**어제 체크포인트 결과** — 어제 보고에서 짚은 것: "$
       try { let blocks = [], stop = '', searched = false, noMore = false, fix400 = 0;
         for (let i = 0; i < 3; i++) { const r = await post(Object.assign({ model:'claude-sonnet-5-5', max_tokens:6000, system:sys, messages:msgs, tools }, window.__noTemp ? {} : { temperature:.5 }));
           if (r.status === 400 && fix400 < 3) { fix400++; const et = String(r.text || ''); if (!window.__noTemp && /temperature|top_p|sampling/i.test(et)) { window.__noTemp = 1; continue; } if (msgs.length > 1) { blocks = []; searched = false; msgs.length = 1; tools[0].max_uses = 3; continue; } }
-          if (!r.ok) { err = r.status === 401 ? 'API 키를 확인해 주세요(설정).' : r.status === 429 ? '요청이 많아요. 잠시 뒤 다시 받아 주세요.' : r.status >= 500 ? '서버가 바빠요. 잠시 뒤 다시 받아 주세요.' : r.status === 400 && /web.?search|tool/i.test(r.text) ? '이 키로는 웹 검색을 쓸 수 없어 보고를 만들지 못했어요(숫자는 검색 결과로만 씁니다).' : '보고를 받지 못했어요. 잠시 뒤 다시 받아 주세요.'; break; }
+          if (!r.ok) { err = r.status === 401 ? '설정에서 연결을 Grok으로 두고 키를 저장해 주세요.' : r.status === 429 ? '요청이 많아요. 잠시 뒤 다시 받아 주세요.' : r.status >= 500 ? '서버가 바빠요. 잠시 뒤 다시 받아 주세요.' : r.status === 400 && /web.?search|tool/i.test(r.text) ? '이 키로는 웹 검색을 쓸 수 없어 보고를 만들지 못했어요(숫자는 검색 결과로만 씁니다).' : '보고를 받지 못했어요. 잠시 뒤 다시 받아 주세요.'; break; }
           let j = {}; try { j = JSON.parse(r.text || '{}'); } catch (e) { err = '응답을 읽지 못했어요. 다시 받아 주세요.'; break; }
           const cs = j.content || []; blocks = blocks.concat(cs); stop = j.stop_reason || ''; if (cs.some(b => b.type === 'web_search_tool_result' || b.type === 'server_tool_use')) searched = true;
           if (stop === 'pause_turn') { msgs.push({ role:'assistant', content:cs }); continue; }
