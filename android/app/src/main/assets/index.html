@@ -12753,7 +12753,7 @@ ${ext394Pos('lena', '지원 조건은 하나, "임원(상무) 아니면 안 가�
 
   /* ── 10. 비서실장 아침 미장 브리핑 (Claude 전용 · 웹 검색 · 하루 1회 + 다시 받기 3회) ── */
   const brSt = () => store.get(BR4) || {};
-  function brProv(){ return !!cfg().key; }
+  function brProv(){ const c = cfg(), r = cfgRaw(); return !!(c.key || r.xkey || r.key); }
   try { const B_ = store.get(BR4); if (B_ && B_.day === dkey() && !B_.html && (B_.n || 0) >= 1 && !B_.m2731) store.set(BR4, Object.assign({}, B_, { n:0, m2731:1 })); } catch (e) {}
   const brChief = () => chief() || (KEYS.includes('monica') ? 'monica' : KEYS[0]);
   const brWho = k => `${nm(k)} ${chief() === k ? '실장' : rankNm(k)}`;
@@ -12778,7 +12778,7 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
 **오늘의 체크포인트** — 위 변화가 주는 영향과 오늘 할 일·확인할 일정(지표·실적·연설, 검색으로 확인된 것) 2~3개
 마지막 줄: 실장 말투의 짧은 맺음말 한 줄`;
   async function briefGen(manual){ if (!brProv()) return; const B0 = brSt(), t = dkey(); if (B0.day === t && B0.busy && Date.now() - B0.busy < 150e3) return;
-    const n = B0.day === t ? (B0.n || 0) : 0; if (manual && n >= 3 && !(B0.err)) { banner('미장 브리핑 다시 받기는 하루 3번까지예요', 'ok'); return; } if (manual && B0.err) n = 0;
+    let n = B0.day === t ? (B0.n || 0) : 0; if (manual && (B0.err || n >= 3)) n = 0; if (manual && n >= 3 && !(B0.err)) { banner('미장 브리핑 다시 받기는 하루 3번까지예요', 'ok'); return; }
     const ch = brChief(), c = cfg(), d = new Date(), now = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일 ${hm4(d)}`;
     store.set(BR4, Object.assign({}, B0.day === t ? B0 : {}, { day:t, busy:Date.now(), n, open:manual ? 1 : 0 })); rf4();
     try {
@@ -12794,17 +12794,22 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
         throw new Error('지금 연결은 Claude예요. 설정에서 Grok을 고르고 xai- 키를 저장해 주세요.');
       }
       if (!xai) throw new Error('Grok은 선택됐는데 xAI 키가 없어요. 설정에서 키를 붙여넣고 저장해 주세요.');
-      const model = (typeof gModel === 'function' ? gModel(saved) : 'grok-4.20-0309-non-reasoning');
-      const body = JSON.stringify({ model: model, messages:[{role:'system', content:'오늘 미국장 마감 기준으로 짧게 브리핑해 주세요. 확인된 숫자만 쓰고, 모르면 확인 필요라고 적으세요.'}, {role:'user', content:'오늘 미장 브리핑을 부탁해요. 지수와 주요 이슈만 짧게.'}], max_tokens:900 });
+      let model = (typeof gModel === 'function' ? gModel(saved) : '') || 'grok-4.7';
+      if (/non-reasoning|0309/.test(model)) model = 'grok-4.7';
+      const bodyOf = m => JSON.stringify({ model: m, messages:[{role:'system', content:'오늘 미국장 마감 기준으로 짧게 브리핑해 주세요. 확인된 숫자만 쓰고, 모르면 확인 필요라고 적으세요.'}, {role:'user', content:'오늘 미장 브리핑을 부탁해요. 지수와 주요 이슈만 짧게.'}], max_tokens:900 });
       const hd = { 'content-type':'application/json', 'authorization':'Bearer ' + xai };
-      let status = 0, txt = '';
-      if (window.HCNative && HCNative.httpPost && typeof nativeReq === 'function') {
-        const x = await nativeReq('POST', 'https://api.x.ai/v1/chat/completions', hd, body);
-        status = x.status; txt = x.body || '';
-      } else {
+      const call = async m => {
+        const body = bodyOf(m);
+        if (window.HCNative && HCNative.httpPost && typeof nativeReq === 'function') {
+          const x = await nativeReq('POST', 'https://api.x.ai/v1/chat/completions', hd, body);
+          return { status:x.status, txt:x.body || '' };
+        }
         const r = await fetch('https://api.x.ai/v1/chat/completions', { method:'POST', headers:hd, body:body });
-        status = r.status; txt = await r.text();
-      }
+        return { status:r.status, txt:await r.text() };
+      };
+      let status = 0, txt = '';
+      ({ status, txt } = await call(model));
+      if (status === 400 && model !== 'grok-4.7') { model = 'grok-4.7'; ({ status, txt } = await call(model)); }
       if (status === 401) throw new Error('키 거부(401). 설정에서 xAI 키를 다시 붙여넣고 저장해 주세요.');
       if (status === 400) throw new Error('요청 거부(400). 설정에서 모델명을 비우거나 grok-4.7로 바꿔 주세요.');
       if (status < 200 || status >= 300) throw new Error('브리핑 실패('+status+').');
