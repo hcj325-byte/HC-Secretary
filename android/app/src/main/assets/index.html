@@ -3659,6 +3659,11 @@ body.chat-on .bnav,body.chat-on #hsDash{display:none}
 .mk-none{padding:36px 20px;line-height:1.5}
 #hsDash{font-size:13px;letter-spacing:-.01em}
 body.sheet-on .bnav,body.sheet-on #hsDash{visibility:hidden}
+</style><style id="ship-r4">
+.bnav button span{font-size:11px;font-weight:700}
+.bnav button.on{font-weight:800}
+#hsDash{right:12px}
+.fin-hero{box-shadow:0 1px 0 rgba(0,0,0,.04)}
 </style></head>
 <body class="ai-on game" data-view="ai">
 <div class="wrap">
@@ -12841,7 +12846,7 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
       if (!r.ok) throw new Error(r.status===401 ? 'Grok API 키를 확인해 주세요. 설정에서 연결을 Grok으로 두고 키를 저장한 뒤 다시 받으세요.' : '브리핑을 받지 못했어요 (' + r.status + ')');
       let j = {}; try { j = JSON.parse(tx || '{}'); } catch (e) { throw new Error('응답을 읽지 못했어요'); }
       const ans = (((j.choices || [])[0] || {}).message || {}).content || '';
-      if (!ans.trim()) throw new Error('브리핑이 비어 있어요. 다시 받아 주세요.');
+      if (!xkey) throw new Error('설정에서 Grok 키를 저장해 주세요.'); if (!ans.trim()) throw new Error('브리핑이 비어 있어요. 다시 받아 주세요.');
       const html = '<div class="br4-md">' + esc(ans).replace(/\\n/g,'<br>') + '</div>';
       const B = brSt(); store.set(BR4, Object.assign({}, B, { day:t, busy:0, at:Date.now(), html, err:'', seen:0, k:ch, n:(B.day===t?(B.n||0):0)+(manual?1:0) })); rf4();
       try { if ($('aiSec').classList.contains('lobby')) banner('<b>' + escH(brWho(ch)) + '</b> · “오늘의 미장 브리핑 올려 뒀어요.”', 'ok'); } catch (x) {}
@@ -29725,8 +29730,10 @@ try {
     const hide = id => { const s = document.getElementById(id); if (s) s.hidden = true; };
     try { const chat = document.getElementById('aiEpi'); document.body.classList.toggle('chat-on', !!(chat && !chat.hidden)); } catch (x) {}
     if (k === 'lobby') { document.body.classList.remove('sheet-on'); try { document.body.dataset.view = 'ai'; ['dmSheet','finSheet','aiSet','aiSetup'].forEach(hide); const L = document.getElementById('aiLobby'); if (L) L.hidden = false; } catch (x) {} }
-    if (k === 'dm') { document.body.classList.add('sheet-on'); try { dmSheet(''); show('dmSheet'); } catch (x) { try { const btn = document.querySelector('[data-dm368open],.ai-fin-open'); if (btn) btn.click(); } catch (y) {} } }
-    if (k === 'fin') { document.body.classList.add('sheet-on'); try { finOpen('dash'); show('finSheet'); } catch (x) { try { const btn = document.querySelector('[data-fin271="open"]'); if (btn) btn.click(); } catch (y) {} } }
+    if (k === 'dm') { document.body.classList.add('sheet-on'); try { if (typeof dmSheet==='function') dmSheet(''); show('dmSheet'); } catch (x) {}
+      if (!document.getElementById('dmSheet') || document.getElementById('dmSheet').hidden) { const btn=[...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('개인톡')); if (btn) btn.click(); } }
+    if (k === 'fin') { document.body.classList.add('sheet-on'); try { if (typeof finOpen==='function') finOpen('dash'); show('finSheet'); } catch (x) {}
+      if (!document.getElementById('finSheet') || document.getElementById('finSheet').hidden) { const btn=document.querySelector('[data-fin271="open"]')||[...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('내 자산')); if (btn) btn.click(); } }
     const nh = document.getElementById('hsNavHide');
     if (nh && !nh.__w) { nh.__w = 1; nh.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); document.body.classList.toggle('nav441off'); nh.textContent = document.body.classList.contains('nav441off') ? '⌃' : '⌄'; try { localStorage.setItem('hcg_navhide', document.body.classList.contains('nav441off') ? '1' : '0'); } catch (x) {} }); if (localStorage.getItem('hcg_navhide') === '1') { document.body.classList.add('nav441off'); nh.textContent = '⌃'; } }
     const dash = document.getElementById('hsDash'); if (dash && !dash.__w) { dash.__w = 1; dash.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); try { document.body.classList.add('sheet-on'); finOpen('dash'); const s = document.getElementById('finSheet'); if (s) s.hidden = false; } catch (x) { alert('대시보드를 열지 못했어요'); } }); }
