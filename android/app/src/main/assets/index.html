@@ -29635,12 +29635,6 @@ if (!canStore) banner('이 브라우저는 데이터를 보관할 수 없어 새
 <ellipse cx="180" cy="120" rx="200" ry="110" fill="url(#bg_xmas_party_warm)"/>
 <rect x="-40" y="-40" width="440" height="320" fill="url(#bg_xmas_party_vig)" pointer-events="none"/></svg></template>
 <!--g313-art--><!--g327-art--><!--g333-mark-->
-<nav class="bnav" aria-label="하단 메뉴">
-  <button type="button" data-bn="lobby"><i>⌂</i><span>비서실</span></button>
-  <button type="button" data-bn="dm"><i>💬</i><span>메신저</span></button>
-  <button type="button" data-bn="fin"><i>💼</i><span>자산</span></button>
-  <button type="button" data-bn="set"><i>⚙</i><span>설정</span></button>
-</nav>
 <style>
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;height:calc(56px + env(safe-area-inset-bottom,0px));padding:6px 4px calc(4px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e6e6e2;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
 .bnav button{flex:1;min-height:48px;border:0;background:none;color:#666;font:600 11px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -29649,22 +29643,30 @@ if (!canStore) banner('이 브라우저는 데이터를 보관할 수 없어 새
 .mk-sheet{z-index:90!important}
 </style>
 <script>
-(function(){
-  function openFin(){ try { if (typeof finOpen==='function') finOpen('dash'); var s=document.getElementById('finSheet'); if(s){ s.hidden=false; s.style.display=''; } } catch(e){ alert('자산을 열지 못했어요'); } }
-  function openDm(){ try { if (typeof dmSheet==='function') dmSheet(''); var s=document.getElementById('dmSheet'); if(s){ s.hidden=false; s.style.display=''; } } catch(e){ alert('메신저를 열지 못했어요'); } }
-  function openSet(){ try { var el=document.getElementById('gCfg'); if(el) el.click(); else if (typeof showSetup==='function') showSetup(true); } catch(e){ alert('설정을 열지 못했어요'); } }
-  function openLobby(){ try { document.body.dataset.view='ai'; ['dmSheet','finSheet','aiSet','aiSetup'].forEach(function(id){ var s=document.getElementById(id); if(s) s.hidden=true; }); var L=document.getElementById('aiLobby'); if(L) L.hidden=false; } catch(e){} }
+try {
   document.addEventListener('click', function(e){
-    var b=e.target.closest && e.target.closest('[data-bn]'); if(!b) return;
-    e.preventDefault();
-    document.querySelectorAll('.bnav button').forEach(function(x){ x.classList.toggle('on', x===b); });
-    var k=b.getAttribute('data-bn');
-    if(k==='lobby') openLobby();
-    if(k==='dm') openDm();
-    if(k==='fin') openFin();
-    if(k==='set') openSet();
+    var t=e.target; if(!t||!t.id) return;
+    if(t.id==='hsExp'){
+      var o={};
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k&&k.indexOf('hcg_')===0){ try{ o[k]=JSON.parse(localStorage.getItem(k)); }catch(x){ o[k]=localStorage.getItem(k); } }
+      }
+      var ta=document.getElementById('hsIo');
+      if(ta) ta.value=JSON.stringify(o);
+      try{ navigator.clipboard.writeText(ta&&ta.value||''); }catch(x){}
+      if(typeof banner==='function') banner('전체 백업을 복사했어요.','ok');
+    }
+    if(t.id==='hsImp'){
+      var ta=document.getElementById('hsIo');
+      var o=null;
+      try{ o=JSON.parse(ta&&ta.value||''); }catch(x){}
+      if(!o||typeof o!=='object'){ if(typeof banner==='function') banner('JSON 형식이 아니에요.','err'); return; }
+      Object.keys(o).forEach(function(k){ if(k.indexOf('hcg_')===0) localStorage.setItem(k, JSON.stringify(o[k])); });
+      if(typeof banner==='function') banner('가져왔어요. 앱을 다시 열어 주세요.','ok');
+    }
   });
-})();
+} catch(e) {}
 </script>
 </body>
 </html>
