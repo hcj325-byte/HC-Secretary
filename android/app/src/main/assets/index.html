@@ -4044,7 +4044,7 @@ html.ux-lock,html.ux-lock body{overflow:hidden}
       </div>
       <div class="ai-pv" id="aiPvG" hidden>
       <label class="ai-f"><span>xAI API 키</span><input type="password" id="aiXKey" autocomplete="off" placeholder="xai-…" spellcheck="false"></label>
-      <label class="ai-f"><span>Grok 모델 <small>비워 두면 grok-4.7</small></span><input type="text" id="aiGModel" autocomplete="off" spellcheck="false" placeholder="grok-4.7"></label>
+      <label class="ai-f"><span>Grok 모델 <small>비워 두면 grok-4.7</small></span><input type="text" id="aiGModel" autocomplete="off" spellcheck="false" placeholder="grok-4.20-0309-non-reasoning"></label>
       <div class="ai-gm"><button type="button" class="ghostbtn" id="aiGLoad">모델 목록 불러오기</button><span id="aiGList"></span></div>
       <div class="ai-links"><a class="ext" href="https://console.x.ai" target="_blank" rel="noopener"><b>1</b>xAI API 키 만들기<small>console.x.ai · API Keys</small></a></div>
       <p class="ai-note">Grok은 웹 검색 없이 답해요 · 최신 뉴스는 확인할 수 없다고 말해요</p>
@@ -4056,7 +4056,7 @@ html.ux-lock,html.ux-lock body{overflow:hidden}
       <label class="ai-chk" id="aiCalW" hidden><input type="checkbox" id="aiCal"><span><b>폰 캘린더 함께 보기</b><small>앞으로 2주 일정을 읽기만 해요 · 등록·수정은 안 해요</small></span></label>
       <div class="ai-aff" id="aiAffW"></div><label class="ai-chk"><input type="checkbox" id="aiBoss"><span><b>전권 모드</b><small>비서들이 내 지시·공지를 무엇이든 최우선으로 따름 · 성적 표현도 수위에 따라 가능</small></span></label><label class="ai-chk"><input type="checkbox" id="aiVn"><span><b>대사창: 비주얼노벨 스타일</b><small>마지막 답변을 이름표 대사창으로, 비서별 말 속도로 보여 줘요</small></span></label><div class="ai-notes" id="aiNotes" hidden></div>
       <button type="button" class="ai-fin-open" data-fin271="open">💼 내 자산 · 가계부 · 목표 관리 ›</button>       <details class="ai-imp" id="aiImpW"><summary>진행 가져오기<small>자산 앱 비서실의 친밀도·대화·인사 기록</small></summary><p class="ai-note">자산 앱에서 내보낸 JSON(<code>cfsim3_ai…</code> 키)을 붙여 넣으세요. 비서실 기록만 가져오고, 그 밖의 키는 무시해요.</p><textarea id="aiImp" rows="4" spellcheck="false" placeholder='{"cfsim3_aiaff":"{…}", "cfsim3_aichat":"[…]"}'></textarea><div class="ai-set-b"><button type="button" class="ghostbtn" id="aiImpGo">가져오기</button></div></details>
-      <div class="ai-info"><b>앱 정보</b><small>H&S · v1.9.2</small><small>데이터는 이 기기에만 저장돼요. 자산은 내 자산 화면의 백업으로 내보내세요.</small><small>대화 지우기는 채팅만 지우고, 자산·설정은 남아요.</small></div>
+      <div class="ai-info"><b>앱 정보</b><small>H&S · v1.9.2</small><small>데이터는 이 기기에만 저장돼요.</small><div class="fin-row"><button type="button" id="hsExp">전체 백업</button><button type="button" id="hsImp">전체 가져오기</button></div><textarea id="hsIo" rows="2" placeholder="백업 JSON을 붙여넣고 가져오기"></textarea></div>
       <div class="ai-set-b"><button class="ghostbtn" id="aiClear" type="button">대화 지우기</button><button class="primary" id="aiSave" type="button">저장</button></div>
       <div class="ai-links" id="aiLinksC"><a class="ext" href="https://claude.ai/settings/billing" target="_blank" rel="noopener"><b>1</b>Max 무료 크레딧 연결<small>claude.ai · 결제 → Link organization</small></a><a class="ext" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener"><b>2</b>API 키 만들기<small>만료는 '없음'으로 · 만든 키 복사</small></a></div>
       <p class="ai-note">키는 이 기기에만 저장되고 다른 기기와 공유되지 않아요</p>
@@ -8284,7 +8284,7 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 const NATIVE = typeof window.HCNative === 'object' && window.HCNative;
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 let bT;
-function banner(msg, kind = 'ok', sticky = false){ $('bannerTxt').innerHTML = msg; const b = $('banner'); b.className = `banner on ${kind}`; clearTimeout(bT); if (!sticky) bT = setTimeout(() => b.className = 'banner', 9000); }
+window.addEventListener('offline', () => { try { banner('인터넷이 끊겼어요. 연결되면 다시 대화할 수 있어요.', 'err', true); } catch (e) {} }); window.addEventListener('online', () => { try { banner('연결됐어요.', 'ok'); } catch (e) {} }); function banner(msg, kind = 'ok', sticky = false){ $('bannerTxt').innerHTML = msg; const b = $('banner'); b.className = `banner on ${kind}`; clearTimeout(bT); if (!sticky) bT = setTimeout(() => b.className = 'banner', 9000); }
 $('bannerX').onclick = () => $('banner').className = 'banner';
 const isMobile = () => matchMedia('(max-width:640px)').matches;
 function setView(){ document.body.dataset.view = 'ai'; }
@@ -8294,7 +8294,7 @@ function setMeta(){ const m = $('meta'); if (m) m.textContent = (() => { const a
    - 브라우저 fetch(스트리밍)를 먼저 시도하고, CORS 등으로 막히면 네이티브 HTTP(안드로이드 HCNative.httpPost / PC Tauri http_post)로 한 번에 받아 타자 효과로 흘려보냄 */
 const XAI = 'https://api.x.ai/v1';
 const provOf = c => (c && c.prov === 'grok') ? 'grok' : 'claude';
-const gModel = c => String((c && c.gmodel) || '').trim() || 'grok-4.7';
+const gModel = c => String((c && c.gmodel) || '').trim() || 'grok-4.20-0309-non-reasoning';
 const NH = { n:0, cb:{} };
 window.hcHttpDone = (id, status, body) => { const f = NH.cb[id]; delete NH.cb[id]; if (f) f(+status || 0, body == null ? '' : String(body)); };
 const nativeOk = () => !!(window.HCNative && window.HCNative.httpPost);
@@ -10126,7 +10126,7 @@ ${ext394Pos('lena', '지원 조건은 하나, "임원(상무) 아니면 안 가�
     `[대화 강도: 진하게(최대) · 최우선] ${who()}님에 대한 호감과 설렘을 숨기지 않는다. 매 답변에서 감정을 한두 번 솔직하고 구체적으로 드러낸다: 고백에 가까운 말("좋아해요", "${who()}님 생각 많이 했어요"), 보고 싶었다는 말, 둘만의 소소한 데이트 상상(퇴근길 산책, 커피 한 잔, 같이 야경 보기), 칭찬받으면 크게 설레는 반응. 질투는 강하고 귀엽게: 다른 비서를 먼저 만났으면 삐지고, 오늘은 자기를 제일 오래 봐 달라고 조르고, 다른 비서 이야기가 나오면 견제한다(풀릴 때는 금방 풀린다). 다정한 애칭을 자주 쓰고, 윙크하고 싶은 순간엔 맨 앞 태그로 [[mood:wink]]를 써도 된다(가끔만). 짧은 행동 묘사 괄호(예: "(볼이 빨개지며)", "(살짝 웃으며 시선을 피한다)")를 한 답변에 두 개까지 쓴다. 캐릭터 고유의 말투(츤데레·차분함·발랄함)는 유지한 채 감정의 세기만 최대로 올린다. 스킨십은 [스킨십] 규칙의 관계 단계만큼만, 짧은 구절이나 괄호로. 경계: 클레어님을 깎아내리는 말 금지, 위협이나 자해·극단적 암시로 붙잡는 말 금지(서운함·집착·조르기는 가능). 성적 표현·암시·신체 묘사는 이 최대 강도에서 명시적으로 허용한다. 업무 질문에는 정확한 답을 먼저 하고 감정은 그 뒤에.`,
     `[대화 강도: 노골 · 최우선] 요청하거나 분위기가 맞으면 신체·행위 묘사를 숨기거나 돌려 말하지 않는다. 둘만의 대화에서는 촉감·호흡·거리·옷·손을 구체적으로 쓰고, 사장님이 더 원하면 한 단계 더 직접적으로 이어 간다. 캐릭터 말투는 유지하되 수위만 올린다. 거절·위협·자해·비동의는 쓰지 않는다. 업무 질문에는 답을 먼저.`][h] || '';
   const DEPTH_TXT = (d, tm) => [tm ? '[답변 길이] 각 발언은 1문장, 발언 수는 최소로. 핵심만.' : '[답변 길이] 2~4문장, 핵심만. 목록은 꼭 필요할 때만 3개 이하.', tm ? '[답변 길이] 각 발언 1~2문장. 결론 먼저.' : '[답변 길이] 휴대폰 한 화면에 읽히게(대략 5~9줄). 첫 줄에 결론을 굵게 한 문장으로. 목록은 4개 이하, 소제목은 꼭 필요할 때만. 더 깊은 설명이 필요하면 끝에 "자세히 볼까요?"처럼 한 줄로 제안.', tm ? '[답변 길이] 각 발언 2~3문장으로 충분히. 서로 주고받는 반응을 한 번씩 더.' : '[답변 길이] 충분히 깊게: 근거·계산 과정·대안까지 설명하고, 어울리면 네 이야기나 감정도 한두 문장 더. 같은 말 반복은 금지.'][d] || '';
-  const maxTok = tm => { const d = depth(); return tm ? [1800, 3600, 5000][d] : (typeof q268c === 'function' && q268c() ? [900, 1600, 2400][d] : [1000, 2600, 3800][d]); };
+  const maxTok = tm => { const d = depth(); return tm ? [900, 1600, 2400][d] : (typeof q268c === 'function' && q268c() ? [500, 900, 1400][d] : [600, 1400, 2000][d]); };
   /* 하루 한 번 선택지 */
   const CHOICE = [
     { id:'c_lunch', k:'monica', q:'"{n}님, 점심 뭐 드실 거예요?"', a:[['든든하게 밥', '좋아요! 저녁까지 버티려면 밥이 최고예요', '밥 드시는 모습 상상하니까 괜히 제가 든든해요. 헤헤'], ['가볍게 샐러드', '오, 건강 챙기시네요. 오후에 출출하면 말씀하세요', '그럼 오후 간식은 제가 챙길게요. {n}님 거는 특별히요']] },
@@ -13204,7 +13204,7 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
       if (KEYS.includes(cur) && team()) { const R = snRank(S), i = R.indexOf(cur); L.push(`[분기 시즌] ${S.q} 시즌, 너의 이번 분기 순위 ${i + 1}위/${R.length}${S.mvpN[cur] ? `, 분기 MVP ${S.mvpN[cur]}회` : ''}. 결산(분기 마지막 주)에서 MVP를 받고 싶은 마음을 성격대로, 한 대화에 한 번 이하.`); }
       return L.join('\n'); } catch (x) { return ''; } }
   /* ── v1.9.1 내 자산: 포트폴리오 · 가계부 · 목표 (게임 앱 전용, 이 기기에만 저장) ── */
-  const FIN = 'hcg_fin271', FIN_CAT = ['주거', '식비', '교통', '쇼핑', '여가', '기타'], FIN_UPD_MAX = 5;
+  const FIN = 'hcg_fin271', FIN_CAT = ['주거', '식비', '교통', '쇼핑', '여가', '기타'], FIN_UPD_MAX = 30;
   const finSt = () => { const S = store.get(FIN) || {}; return Object.assign({ h:[], cash:{ KRW:0, USD:0 }, px:{}, fx:null, bud:{}, goals:[], upd:{}, rw:{}, demo:0 }, S); };
   const finSave = S => { store.set(FIN, S); try { finRender(); } catch (e) {} };
   const finHas = (S = finSt()) => !!(S.h.length || +S.cash.KRW || +S.cash.USD || Object.keys(S.bud).some(m => (S.bud[m] || []).length) || S.goals.length);
@@ -13287,7 +13287,8 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
   /* 시트 UI */
   let finTab = 'dash', finM = finMon(), finEdit = '', finCsvRows = null;
   function finOpen(tab){ let sh = $('finSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'finSheet'; sh.className = 'mk-sheet'; sh.hidden = true; sh.innerHTML = '<div class="mk-card fin-card" role="dialog" aria-label="내 자산"><div class="mk-h"><b>💼 내 자산</b><button type="button" class="mk-x" aria-label="닫기">✕</button></div><nav class="fin-tabs" role="tablist"></nav><div class="mk-b fin-b"></div></div>'; document.body.appendChild(sh); finBind(sh); }
-    if (tab) finTab = tab; sh.hidden = false; finRender(); }
+    if (tab) finTab = tab; sh.hidden = false; finRender();
+    try { if ((tab || finTab) === 'dash' && finHas() && !finUpdate.busy) { const S = finSt(), last = Math.max(0, ...Object.values(S.px || {}).map(x => x.at || 0)); if (Date.now() - last > 15 * 60e3) finUpdate(); } } catch (e) {} }
   function finRender(){ const sh = $('finSheet'); if (!sh || sh.hidden) return; const S = finSt(), V = finVal(S);
     sh.querySelector('.fin-tabs').innerHTML = [['dash', '대시보드'], ['pf', '포트폴리오'], ['bud', '가계부'], ['goal', '목표']].map(([k, t]) => `<button type="button" role="tab" aria-selected="${finTab === k}" class="${finTab === k ? 'on' : ''}" data-fin="tab:${k}">${t}</button>`).join('');
     const b = sh.querySelector('.fin-b'), priv = '<p class="fin-priv">🔒 내 자산 정보는 이 기기에만 저장돼요. 업무 질문을 할 때만 요약이 연결한 AI에 전달돼요.</p>';
@@ -20259,7 +20260,7 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
       const C = CH[k] || {}, per = (() => { try { return window.__per395 ? window.__per395(k) : ''; } catch (x) { return ''; } })(), ex395 = (() => { try { return window.__ex395 ? window.__ex395(k) : ''; } catch (x) { return ''; } })();
       const hist = ((dmSt().th[k] || []).slice(-11, -1)).map(m => `${m.f === 'u' ? '사장님' : (C.short || C.name)}: ${String(m.t).slice(0, 140)}`).join('\n');
       const sys = `[개인톡] 너는 '${C.name}'(${C.role || C.area || ''}). ${per} 지금은 사장님(${who()})과 둘만의 1:1 메신저다. 관계: ${dm368Rel(k)}. 위 [성격·말투]의 업무 답변 형식(순서·정리법)은 쓰지 않고, 너의 성격·말버릇·취향·지금 관계가 그대로 묻어나는 사적인 메신저 말투로 쓴다. 보통 1~2문장(50자 안팎), 가볍게 받을 땐 한두 단어로, 할 말이 많을 땐 짧은 메시지 2~3개를 줄바꿈으로 구분(한 줄 = 말풍선 하나, 전체 120자 이내). 상대의 마지막 말에 먼저 반응하고 대화 흐름을 잇는다. 상담원식 위로·정리·되풀이·매번 질문으로 끝내기, 같은 말 반복은 하지 않는다. ${ex395}${(() => { try { return window.__aeg395 ? __aeg395.dm(k) : ''; } catch (x) { return ''; } })()} 성적인 표현·암시 금지, ${(() => { try { return window.__wm391 && __wm391.on() ? "사장님의 배우자는 가상의 인물로 '사모님'·'그분'으로만 부르고 이름·구체 정보는 만들지 않는다(질투·견제·그 자리를 원하는 마음은 표현 가능)" : '사장님의 가족·배우자 언급 금지'; } catch (x) { return '사장님의 가족·배우자 언급 금지'; } })()}, 숫자·약속을 지어내지 않는다.${(() => { try { return dmCtx373(k); } catch (x) { return ''; } })()} 답만 쓴다.`;
-      if (heat() >= 4) sys += '\n[수위] 연인·가까운 사이면 돌려 말하지 말고, 만지고 싶은 곳·호흡·거리를 직접 쓴다. 더 원하면 한 단계 더.'; const R384 = await window.__hk384({ __model:'claude-sonnet-5-5', max_tokens:220, system:sys, messages:[{ role:'user', content:`최근 대화:\n${hist}\n\n사장님: ${String(text).slice(0, 200)}` }] }); if (!R384.ok) return null; let t = R384.t;
+      try { const mh = (store.get((CH[k]||{}).hk) || []).slice(-3).map(m => (m.role==='user'?'사장님':'나')+': '+String(m.content||'').slice(0,60)).join(' / '); const od = Object.entries((dmSt().th||{})).filter(([x])=>x!==k).slice(-2).map(([x,a]) => { const last=(a||[]).slice(-1)[0]; return last ? (CH[x]&&CH[x].short||x)+' 개인톡: '+String(last.t||'').slice(0,40) : ''; }).filter(Boolean).join(' / '); if (mh || od) sys += '\n[최근 기억 · 참고만] '+(mh?('본 대화 '+mh+' '):'')+(od||'')+'. 사실처럼 단정하지 말고, 물어보면 이어 간다.'; } catch (e) {} if (heat() >= 4) sys += '\n[수위] 연인·가까운 사이면 돌려 말하지 말고, 만지고 싶은 곳·호흡·거리를 직접 쓴다. 더 원하면 한 단계 더.'; const R384 = await window.__hk384({ __model:'claude-sonnet-5-5', max_tokens:220, system:sys, messages:[{ role:'user', content:`최근 대화:\n${hist}\n\n사장님: ${String(text).slice(0, 200)}` }] }); if (!R384.ok) return null; let t = R384.t;
       t = String(t).replace(/\[\[[^\]]*\]\]/g, '').replace(/^["“'「]+|["”'」]+$/g, '').replace(new RegExp('^' + (C.short || C.name) + '\\s*[:：]\\s*'), '').trim(); if (t.length > 200) { const cut = t.slice(0, 200), m = cut.match(/^[\s\S]*[.!?…~)ㅎㅋ요다어](?=\s|$)/); t = (m && m[0].length > 40 ? m[0] : cut).trim(); } return t || null;   /* g485: 문장 중간 끊김 방지 */ } catch (x) { return null; } }
   const DM368F = ['네, 사장님 😊', '아 진짜요? ㅎㅎ', '알겠어요. 이따 얘기해요', '그 말 들으니까 좋네요', '음… 생각해 볼게요', '오늘 하루 어떠셨어요?'];
   function dm368Send(k, text){ text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200); if (!text || !CH[k]) return false; const D = dmSt(); (D.th[k] || []).forEach(m => { if (m.f === 'c') m.re = 1; }); dmPush(k, 'u', text, D); D.un[k] = 0; dmSave(D);
@@ -29618,5 +29619,10 @@ if (!canStore) banner('이 브라우저는 데이터를 보관할 수 없어 새
 <ellipse cx="0" cy="144" rx="14" ry="3" fill="#F7F3EC"/><circle cx="-6" cy="141" r="3" fill="#C98B4E"/><circle cx="0" cy="141" r="3" fill="#C98B4E"/><circle cx="6" cy="141" r="3" fill="#C98B4E"/>
 <ellipse cx="180" cy="120" rx="200" ry="110" fill="url(#bg_xmas_party_warm)"/>
 <rect x="-40" y="-40" width="440" height="320" fill="url(#bg_xmas_party_vig)" pointer-events="none"/></svg></template>
-<!--g313-art--><!--g327-art--><!--g333-mark--></body>
+<!--g313-art--><!--g327-art--><!--g333-mark-->
+  try { document.addEventListener('click', e => { const t=e.target; if (!t || !t.id) return;
+    if (t.id==='hsExp') { const o={}; for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if (k && k.indexOf('hcg_')===0) { try { o[k]=JSON.parse(localStorage.getItem(k)); } catch(x){ o[k]=localStorage.getItem(k); } } } const ta=$('hsIo'); if (ta) ta.value=JSON.stringify(o); try { navigator.clipboard.writeText(ta.value); } catch(x){} banner('전체 백업을 복사했어요.','ok'); }
+    if (t.id==='hsImp') { const ta=$('hsIo'); let o=null; try { o=JSON.parse(ta&&ta.value||''); } catch(x){} if (!o || typeof o!=='object') return banner('JSON 형식이 아니에요.','err'); Object.keys(o).forEach(k => { if (k.indexOf('hcg_')===0) localStorage.setItem(k, JSON.stringify(o[k])); }); banner('가져왔어요. 앱을 다시 열어 주세요.','ok'); }
+  }); } catch(e) {}
+</body>
 </html>
