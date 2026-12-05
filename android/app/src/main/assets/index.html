@@ -3647,6 +3647,18 @@ body.dark .bnav,body.dark .mk-card,body.dark .appbar{background:#1c1f25;color:#e
 .fin-hero{padding:16px;border-radius:18px;margin-bottom:12px}
 .fin-hero>b{font-size:28px}
 .fin-b{padding:4px 16px 24px}
+</style><style id="ship-r1">
+.mk-sheet{z-index:90}
+.bnav{z-index:70}
+#hsDash{z-index:71;bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+body.chat-on .bnav,body.chat-on #hsDash{display:none}
+.bnav button{min-height:48px}
+.mk-sheet .mk-card{max-height:92dvh;overflow:auto}
+</style><style id="ship-r3">
+.bnav{box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.mk-none{padding:36px 20px;line-height:1.5}
+#hsDash{font-size:13px;letter-spacing:-.01em}
+body.sheet-on .bnav,body.sheet-on #hsDash{visibility:hidden}
 </style></head>
 <body class="ai-on game" data-view="ai">
 <div class="wrap">
@@ -12826,7 +12838,7 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
       let r; try { r = await fetch('https://api.x.ai/v1/chat/completions', { method:'POST', headers:hd, body }); } catch (e) {
         if (nativeOk()) { const x = await nativeReq('POST', 'https://api.x.ai/v1/chat/completions', hd, body); r = { ok:x.status>=200&&x.status<300, status:x.status, text:async()=>x.body }; } else throw e; }
       const tx = typeof r.text === 'function' ? await r.text() : r.text;
-      if (!r.ok) throw new Error(r.status===401 ? 'API 키를 확인해 주세요(설정에서 Grok 키).' : '브리핑을 받지 못했어요 (' + r.status + ')');
+      if (!r.ok) throw new Error(r.status===401 ? 'Grok API 키를 확인해 주세요. 설정에서 연결을 Grok으로 두고 키를 저장한 뒤 다시 받으세요.' : '브리핑을 받지 못했어요 (' + r.status + ')');
       let j = {}; try { j = JSON.parse(tx || '{}'); } catch (e) { throw new Error('응답을 읽지 못했어요'); }
       const ans = (((j.choices || [])[0] || {}).message || {}).content || '';
       if (!ans.trim()) throw new Error('브리핑이 비어 있어요. 다시 받아 주세요.');
@@ -13524,7 +13536,8 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
     const head = `<div class="mk-h"><b>${k ? `<button type="button" class="dm-bk" data-dmback aria-label="목록">‹</button>${escH(nm(k))}` : '💬 메신저'}</b><button type="button" class="mk-x" aria-label="닫기">✕</button></div>`;
     let body;
     if (!k) { const ks = Object.keys(D.th).filter(x => CH[x] && (D.th[x] || []).length).sort((a, b) => D.th[b][D.th[b].length - 1].at - D.th[a][D.th[a].length - 1].at);
-      body = ks.length ? ks.map(x => { const l = D.th[x][D.th[x].length - 1]; return `<button type="button" class="dm-row" data-dmk="${x}" data-sec="${x}"><span class="ch-av">${face(x)}</span><span class="dm-rt"><b>${escH(nm(x))}<small>${escH(dmStatus(x))}</small></b><span>${escH(sub4(l.t))}</span></span>${D.un[x] ? `<em class="dm-un">${D.un[x]}</em>` : ''}</button>`; }).join('') : '<p class="mk-none">아직 메시지가 없어요. 퇴근 후나 주말에 먼저 연락이 와요. 지금은 비서실에서 대화를 시작해 보세요.</p>'; }
+      body = ks.length ? ks.map(x => { const l = D.th[x][D.th[x].length - 1]; return `<button type="button" class="dm-row" data-dmk="${x}" data-sec="${x}"><span class="ch-av">${face(x)}</span><span class="dm-rt"><b>${escH(nm(x))}<small>${escH(dmStatus(x))}</small></b><span>${escH(sub4(l.t))}</span></span>${D.un[x] ? `<em class="dm-un">${D.un[x]}</em>` : ''}</button>`; }).join('') : '<p class="mk-none">아직 메시지가 없어요.
+퇴근 후나 주말에 먼저 연락이 옵니다. 지금은 비서실에서 대화를 시작해 보세요.</p>'; }
     else { const a = D.th[k] || [], l = a[a.length - 1], pend = l && l.f === 'c' && !l.re;
       body = `<div class="dm-st" data-sec="${k}"><span class="ch-av">${face(k)}</span><small>${escH(dmStatus(k))}</small></div><div class="dm-log">${a.map(m => `<p class="dm-b ${m.f === 'u' ? 'me' : ''}" data-sec="${k}">${escH(sub4(m.t))}<small>${new Date(m.at).getHours()}:${String(new Date(m.at).getMinutes()).padStart(2, '0')}</small></p>`).join('')}</div><p class="dm-bonus" hidden>💗 빨리 답장해 줘서 ${escH(nm(k))}의 호감 +1</p>${pend ? `<div class="dm-re">${(typeof lvOpts === 'function' ? lvOpts(k) : DM_RE).map((x, i) => `<button type="button" data-dmre="${k}:${i}"><span>${x[0]} ${x[1]}</span><small>“${escH(x[2])}”</small></button>`).join('')}</div>` : ''}`; }
     sh.innerHTML = `<div class="mk-card dm-card" role="dialog" aria-label="메신저">${head}<div class="mk-b">${body}</div></div>`; sh.hidden = false; const lg = sh.querySelector('.dm-log'); if (lg) lg.scrollTop = lg.scrollHeight; }
@@ -29710,12 +29723,13 @@ try {
     document.querySelectorAll('.bnav button').forEach(x => x.classList.toggle('on', x === b));
     const show = id => { const s = document.getElementById(id); if (s) { s.hidden = false; s.style.display = ''; } };
     const hide = id => { const s = document.getElementById(id); if (s) s.hidden = true; };
-    if (k === 'lobby') { try { document.body.dataset.view = 'ai'; ['dmSheet','finSheet','aiSet','aiSetup'].forEach(hide); const L = document.getElementById('aiLobby'); if (L) L.hidden = false; } catch (x) {} }
-    if (k === 'dm') { try { dmSheet(''); show('dmSheet'); } catch (x) { try { const btn = document.querySelector('[data-dm368open],.ai-fin-open'); if (btn) btn.click(); } catch (y) {} } }
-    if (k === 'fin') { try { finOpen('dash'); show('finSheet'); } catch (x) { try { const btn = document.querySelector('[data-fin271="open"]'); if (btn) btn.click(); } catch (y) {} } }
+    try { const chat = document.getElementById('aiEpi'); document.body.classList.toggle('chat-on', !!(chat && !chat.hidden)); } catch (x) {}
+    if (k === 'lobby') { document.body.classList.remove('sheet-on'); try { document.body.dataset.view = 'ai'; ['dmSheet','finSheet','aiSet','aiSetup'].forEach(hide); const L = document.getElementById('aiLobby'); if (L) L.hidden = false; } catch (x) {} }
+    if (k === 'dm') { document.body.classList.add('sheet-on'); try { dmSheet(''); show('dmSheet'); } catch (x) { try { const btn = document.querySelector('[data-dm368open],.ai-fin-open'); if (btn) btn.click(); } catch (y) {} } }
+    if (k === 'fin') { document.body.classList.add('sheet-on'); try { finOpen('dash'); show('finSheet'); } catch (x) { try { const btn = document.querySelector('[data-fin271="open"]'); if (btn) btn.click(); } catch (y) {} } }
     const nh = document.getElementById('hsNavHide');
     if (nh && !nh.__w) { nh.__w = 1; nh.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); document.body.classList.toggle('nav441off'); nh.textContent = document.body.classList.contains('nav441off') ? '⌃' : '⌄'; try { localStorage.setItem('hcg_navhide', document.body.classList.contains('nav441off') ? '1' : '0'); } catch (x) {} }); if (localStorage.getItem('hcg_navhide') === '1') { document.body.classList.add('nav441off'); nh.textContent = '⌃'; } }
-    const dash = document.getElementById('hsDash'); if (dash && !dash.__w) { dash.__w = 1; dash.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); try { finOpen('dash'); const s = document.getElementById('finSheet'); if (s) s.hidden = false; } catch (x) { alert('대시보드를 열지 못했어요'); } }); }
+    const dash = document.getElementById('hsDash'); if (dash && !dash.__w) { dash.__w = 1; dash.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); try { document.body.classList.add('sheet-on'); finOpen('dash'); const s = document.getElementById('finSheet'); if (s) s.hidden = false; } catch (x) { alert('대시보드를 열지 못했어요'); } }); }
     if (k === 'set') { try { const el = document.getElementById('gCfg'); if (el) el.click(); else if (typeof showSetup === 'function') showSetup(true); } catch (x) {} }
   });
   const up = document.getElementById('hsUpd'); if (up) up.addEventListener('click', () => { try { if (window.HCNative && HCNative.checkUpdate) HCNative.checkUpdate(); else alert('이 버전에서는 앱을 다시 설치해 주세요'); } catch (x) {} });
