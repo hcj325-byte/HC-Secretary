@@ -52,5 +52,7 @@ jobs:
         run: |
           APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -1)
           echo "APK: $APK ($(stat -c%s "$APK") bytes)"
-          gh release delete v47 --yes || true
-          gh release create "v47" "$APK" --title "HC 비서실 G v47" --latest --notes "With assets"
+          VER=$(grep -oP 'versionCode\s+\K\d+' android/app/build.gradle | head -1)
+          echo "versionCode=$VER"
+          gh release delete "v$VER" --yes || true
+          gh release create "v$VER" "$APK" --title "H&S v$VER" --latest --notes "In-app update"

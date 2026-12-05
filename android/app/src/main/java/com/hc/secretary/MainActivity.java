@@ -2,11 +2,14 @@ package com.hc.secretary;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.ProgressDialog;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
@@ -24,8 +27,12 @@ import android.window.OnBackInvokedDispatcher;
 
 import org.json.JSONObject;
 
+import androidx.core.content.FileProvider;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -45,6 +52,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private volatile String curUrl = "";
     private final ExecutorService pool = Executors.newFixedThreadPool(2);
+    private static final String REL_API = "https://api.github.com/repos/hcj325-byte/HC-Secretary/releases/latest";
 
     private boolean trusted() { return curUrl.startsWith("https://" + HOST + "/"); }
 
@@ -134,6 +142,7 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient());
         web.loadUrl(START);
+        web.postDelayed(this::checkUpdate, 2500);
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
@@ -246,6 +255,79 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    private int curCode() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+    }
+
+    private void checkUpdate() { checkUpdate(false); }
+
+    private void checkUpdate(boolean manual) {
+        pool.execute(() -> {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(REL_API).openConnection();
+                c.setConnectTimeout(8000); c.setReadTimeout(8000);
+                c.setRequestProperty("Accept", "application/vnd.github+json");
+                c.setRequestProperty("User-Agent", "HS-App");
+                if (c.getResponseCode() != 200) { if (manual) toast("업데이트 확인에 실패했어요"); return; }
+                String body = new String(c.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                JSONObject j = new JSONObject(body);
+                String tag = j.optString("tag_name", "");
+                int remote = 0;
+                try { remote = Integer.parseInt(tag.replaceAll("[^0-9]", "")); } catch (Exception e) {}
+                int local = curCode();
+                if (remote <= local) { if (manual) toast("최신 버전이에요"); return; }
+                String url = null;
+                org.json.JSONArray assets = j.optJSONArray("assets");
+                if (assets != null) for (int i = 0; i < assets.length(); i++) {
+                    JSONObject a = assets.getJSONObject(i);
+                    String name = a.optString("name", "");
+                    if (name.endsWith(".apk")) { url = a.optString("browser_download_url"); break; }
+                }
+                if (url == null) { if (manual) toast("설치 파일을 찾지 못했어요"); return; }
+                final String apkUrl = url; final int ver = remote;
+                runOnUiThread(() -> new AlertDialog.Builder(this)
+                    .setTitle("새 버전")
+                    .setMessage("v" + ver + "이 있어요. 지금 업데이트할까요?")
+                    .setPositiveButton("업데이트", (d, w) -> downloadAndInstall(apkUrl))
+                    .setNegativeButton("나중에", null).show());
+            } catch (Exception e) { if (manual) toast("업데이트 확인에 실패했어요"); }
+        });
+    }
+
+    private void toast(String m) { runOnUiThread(() -> android.widget.Toast.makeText(this, m, android.widget.Toast.LENGTH_SHORT).show()); }
+
+    private void downloadAndInstall(String url) {
+        ProgressDialog pd = new ProgressDialog(this);
+        pd.setMessage("업데이트 받는 중…"); pd.setIndeterminate(true); pd.setCancelable(false); pd.show();
+        pool.execute(() -> {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setInstanceFollowRedirects(true);
+                c.setRequestProperty("Accept", "application/octet-stream");
+                c.setRequestProperty("User-Agent", "HS-App");
+                c.setConnectTimeout(15000); c.setReadTimeout(60000);
+                if (c.getResponseCode() != 200) throw new Exception("download " + c.getResponseCode());
+                File dir = new File(getCacheDir(), "updates"); dir.mkdirs();
+                File out = new File(dir, "update.apk");
+                try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(out)) {
+                    byte[] buf = new byte[8192]; int n; while ((n = in.read(buf)) > 0) fo.write(buf, 0, n);
+                }
+                runOnUiThread(() -> { pd.dismiss(); installApk(out); });
+            } catch (Exception e) { runOnUiThread(() -> { pd.dismiss(); toast("다운로드에 실패했어요"); }); }
+        });
+    }
+
+    private void installApk(File f) {
+        try {
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) { toast("설치를 열지 못했어요"); }
+    }
+
     final class Bridge {
         @JavascriptInterface
         public void openUrl(String url) {
@@ -269,5 +351,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void httpGet(String id, String url, String headersJson) { request(id, "GET", url, headersJson, null); }
+
+        @JavascriptInterface
+        public void checkUpdate() { MainActivity.this.checkUpdate(true); }
     }
 }
