@@ -29677,6 +29677,7 @@ if (!canStore) banner('이 브라우저는 데이터를 보관할 수 없어 새
     if (t.id==='hsImp') { const ta=$('hsIo'); let o=null; try { o=JSON.parse(ta&&ta.value||''); } catch(x){} if (!o || typeof o!=='object') return banner('JSON 형식이 아니에요.','err'); Object.keys(o).forEach(k => { if (k.indexOf('hcg_')===0) localStorage.setItem(k, JSON.stringify(o[k])); }); banner('가져왔어요. 앱을 다시 열어 주세요.','ok'); }
   }); } catch(e) {}
 <button type="button" id="hsDash" style="position:fixed;right:14px;bottom:78px;z-index:81;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:#2F6F5E;color:#fff;font:700 13px sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.15)">대시보드</button><nav class="bnav" aria-label="하단 메뉴"><button type="button" data-bn="lobby"><i>⌂</i><span>비서실</span></button><button type="button" data-bn="dm"><i>💬</i><span>메신저</span></button><button type="button" data-bn="fin"><i>💼</i><span>자산</span></button><button type="button" data-bn="set"><i>⚙</i><span>설정</span></button></nav>
+<script>
 try {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-bn]'); if (!b) return;
@@ -29696,5 +29697,6 @@ try {
   if (dk) dk.addEventListener('click', () => { document.body.classList.toggle('dark'); try { localStorage.setItem('hcg_dark', document.body.classList.contains('dark') ? '1' : '0'); } catch (x) {} });
   if (localStorage.getItem('hcg_dark') === '1') document.body.classList.add('dark');
 } catch (e) {}
+</script>
 </body>
 </html>
