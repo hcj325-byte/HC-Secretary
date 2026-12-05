@@ -3608,9 +3608,10 @@ html.ux-lock,html.ux-lock body{overflow:hidden}
 #aiSetup [hidden]{display:none!important}
 </style>
 <style>/*g287-lobby-eyes*/#lbList .ai-card .av-eyes-h{display:none!important}#lbList .ai-card .av-eyes{display:block!important}</style><style>/*hs-polish*/.ai-guide{margin:8px 0 14px;padding-left:18px;color:var(--muted);font:400 13px/1.6 var(--f-body)}.ai-guide li{margin:2px 0}.ai-info{margin:14px 0 10px;padding:12px 14px;border-radius:14px;background:var(--sunk,#f4f1ea);font:400 12px/1.55 var(--f-body);color:var(--muted)}.ai-info b{display:block;color:var(--ink);font-weight:700;margin-bottom:2px}.ai-info small{display:block;margin-top:2px}</style><style>.dm-hot{display:flex;gap:8px;padding:6px 12px}.dm-hot button{border:1px solid var(--rule-strong,#ddd);background:transparent;border-radius:999px;padding:6px 14px;font:600 13px var(--f-body);color:var(--ink)}</style><style>.fin-h .up,.fin-hero .up{color:#d64545}.fin-h .dn,.fin-hero .dn{color:#2a6fdb}.fin-h .up small,.fin-h .dn small{display:block;font-size:11px}</style><style>/*fdash*/.fd-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}.fd-c{background:var(--surface,#fff);border:1px solid var(--rule,#eee);border-radius:14px;padding:12px 10px}.fd-c small{display:block;font:600 11px var(--f-body);color:var(--muted)}.fd-c b{display:block;margin-top:4px;font:800 16px/1.2 var(--f-body);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.fd-c em{display:block;font:600 11px var(--f-body);font-style:normal;margin-top:2px}.fd-alloc{margin:4px 0 12px}.fd-alloc>b{display:block;font:700 13px var(--f-body);margin-bottom:6px}.fd-bar{display:grid;grid-template-columns:72px 1fr 64px;align-items:center;gap:8px;margin:5px 0;font:500 12px var(--f-body)}.fd-bar i{display:block;height:8px;border-radius:99px;background:var(--sec,#2F6F5E)}.fd-bar em{text-align:right;font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}.fd-list{display:flex;flex-direction:column;gap:6px}.fd-row{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:14px;background:var(--sunk,#f6f4ef)}.fd-row b{font:700 14px var(--f-body)}.fd-row small{display:block;font:500 11px var(--f-body);color:var(--muted);margin-top:2px}.fd-row>div:last-child{text-align:right}.fd-meta{font:500 12px var(--f-body);color:var(--muted);margin:6px 0 10px}.fd-c .up,.fd-row .up{color:#d64545}.fd-c .dn,.fd-row .dn{color:#2a6fdb}</style><style>/*scene-fx*/.ch-av.sc-blush{filter:saturate(1.2) hue-rotate(-10deg);transform:scale(1.06);transition:.25s}.ch-av.sc-breath{animation:scBreath 1.4s ease-in-out infinite}.ch-av.sc-close{transform:scale(1.14);filter:brightness(1.05);transition:.3s}.ch-av.sc-shake{animation:scShake .45s ease}@keyframes scBreath{50%{transform:scale(1.08)}}@keyframes scShake{20%{transform:translateX(-3px) scale(1.08)}40%{transform:translateX(3px) scale(1.1)}60%{transform:translateX(-2px) scale(1.12)}80%{transform:translateX(2px)}}</style><style id="ui-polish">
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--paper,#fff);border-top:1px solid var(--rule,#eee);padding:6px 8px calc(6px + env(safe-area-inset-bottom));}
-.bnav button{flex:1;min-height:48px;border:0;background:transparent;color:var(--ink,#333);font:600 12px var(--f-body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px}
-.bnav button.on{color:var(--sec,#2F6F5E);background:color-mix(in srgb,var(--sec,#2F6F5E) 10%,transparent)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:80;display:flex;background:color-mix(in srgb,var(--paper,#fff) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--rule,#eee);padding:4px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.04)}
+.bnav button{flex:1;min-height:52px;border:0;background:transparent;color:var(--ink-soft,#666);font:600 11px var(--f-body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:12px}
+.bnav button i{font-style:normal;font-size:18px;line-height:1}
+.bnav button.on{color:var(--sec,#2F6F5E);background:color-mix(in srgb,var(--sec,#2F6F5E) 12%,transparent)}
 body{padding-bottom:72px}
 .mk-sheet .mk-card,.dm-hot,.ai-set-b{gap:10px}
 .dm-hot button,.fin-row button,.ai-set-b button,.primary,.ghostbtn{min-height:44px}
@@ -12791,15 +12792,15 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
     const n = B0.day === t ? (B0.n || 0) : 0; if (manual && n >= 3) { banner('미장 브리핑 다시 받기는 하루 3번까지예요(실패한 시도는 세지 않아요)', 'ok'); return; }
     const ch = brChief(), c = cfg(), d = new Date(), now = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일 ${hm4(d)}`;
     store.set(BR4, Object.assign({}, B0.day === t ? B0 : {}, { day:t, busy:Date.now(), n, open:manual ? 1 : 0 })); rf4();
-    try { if (provOf(cfgRaw()) === 'grok') {
-      const xkey = (c.xkey || c.key || '').trim(), model = (typeof gModel === 'function' ? gModel(c) : 'grok-4.20-0309-non-reasoning');
+    try { const raw = cfgRaw(), useGrok = (raw.prov === 'grok') || !!(raw.xkey); if (useGrok) {
+      const xkey = (raw.xkey || c.xkey || c.key || '').trim(), model = (typeof gModel === 'function' ? gModel(c) : 'grok-4.20-0309-non-reasoning');
       const sysx = BR_SYS(ch, now) + (typeof finBrief === 'function' ? finBrief() : '') + '\n답은 한국어 마크다운으로. 확인 못 한 숫자는 "확인 필요"라고 적는다.';
       const body = JSON.stringify({ model, messages:[{ role:'system', content:sysx }, { role:'user', content:`오늘(${now}) 아침 미장·국장 브리핑을 부탁해요. 가장 최근에 마감한 미국 정규장과 오늘 국장 기준으로, 확인된 숫자만 쓰고 불확실하면 확인 필요라고 적어 주세요.` }], max_tokens:2500 });
       const hd = { 'content-type':'application/json', 'authorization':'Bearer ' + xkey };
       let r; try { r = await fetch('https://api.x.ai/v1/chat/completions', { method:'POST', headers:hd, body }); } catch (e) {
         if (nativeOk()) { const x = await nativeReq('POST', 'https://api.x.ai/v1/chat/completions', hd, body); r = { ok:x.status>=200&&x.status<300, status:x.status, text:async()=>x.body }; } else throw e; }
       const tx = typeof r.text === 'function' ? await r.text() : r.text;
-      if (!r.ok) throw new Error('브리핑을 받지 못했어요 (' + r.status + ')');
+      if (!r.ok) throw new Error(r.status===401 ? 'API 키를 확인해 주세요(설정에서 Grok 키).' : '브리핑을 받지 못했어요 (' + r.status + ')');
       let j = {}; try { j = JSON.parse(tx || '{}'); } catch (e) { throw new Error('응답을 읽지 못했어요'); }
       const ans = (((j.choices || [])[0] || {}).message || {}).content || '';
       if (!ans.trim()) throw new Error('브리핑이 비어 있어요. 다시 받아 주세요.');
@@ -29671,16 +29672,17 @@ if (!canStore) banner('이 브라우저는 데이터를 보관할 수 없어 새
     if (t.id==='hsExp') { const o={}; for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if (k && k.indexOf('hcg_')===0) { try { o[k]=JSON.parse(localStorage.getItem(k)); } catch(x){ o[k]=localStorage.getItem(k); } } } const ta=$('hsIo'); if (ta) ta.value=JSON.stringify(o); try { navigator.clipboard.writeText(ta.value); } catch(x){} banner('전체 백업을 복사했어요.','ok'); }
     if (t.id==='hsImp') { const ta=$('hsIo'); let o=null; try { o=JSON.parse(ta&&ta.value||''); } catch(x){} if (!o || typeof o!=='object') return banner('JSON 형식이 아니에요.','err'); Object.keys(o).forEach(k => { if (k.indexOf('hcg_')===0) localStorage.setItem(k, JSON.stringify(o[k])); }); banner('가져왔어요. 앱을 다시 열어 주세요.','ok'); }
   }); } catch(e) {}
-<nav class="bnav" aria-label="하단 메뉴"><button type="button" data-bn="lobby">비서실</button><button type="button" data-bn="dm">메신저</button><button type="button" data-bn="fin">자산</button><button type="button" data-bn="set">설정</button></nav>
+<nav class="bnav" aria-label="하단 메뉴"><button type="button" data-bn="lobby"><i>⌂</i><span>비서실</span></button><button type="button" data-bn="dm"><i>💬</i><span>메신저</span></button><button type="button" data-bn="fin"><i>💼</i><span>자산</span></button><button type="button" data-bn="set"><i>⚙</i><span>설정</span></button></nav>
 try {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-bn]'); if (!b) return;
     const k = b.dataset.bn;
     document.querySelectorAll('.bnav button').forEach(x => x.classList.toggle('on', x === b));
-    if (k === 'lobby') { try { document.body.dataset.view = 'ai'; const s = $('dmSheet'); if (s) s.hidden = true; const f = $('finSheet'); if (f) f.hidden = true; const a = $('aiSet'); if (a) a.hidden = true; } catch (x) {} }
-    if (k === 'dm') { try { dmSheet(''); } catch (x) {} }
-    if (k === 'fin') { try { finOpen('dash'); } catch (x) {} }
-    if (k === 'set') { try { const el = $('gCfg'); if (el) el.click(); } catch (x) {} }
+    const clickLab = lab => { const n = document.getElementById('uxNav'); if (!n) return false; const btn = [...n.querySelectorAll('button')].find(x => (x.textContent || '').replace(/\s+/g,' ').includes(lab)); if (btn) { btn.click(); return true; } return false; };
+    if (k === 'lobby') { try { document.body.dataset.view = 'ai'; ['dmSheet','finSheet','aiSet','aiSetup'].forEach(id => { const s = document.getElementById(id); if (s) s.hidden = true; }); const L = document.getElementById('aiLobby'); if (L) L.hidden = false; } catch (x) {} }
+    if (k === 'dm') { if (!clickLab('개인톡')) { try { dmSheet(''); } catch (x) {} } }
+    if (k === 'fin') { if (!clickLab('내 자산')) { try { finOpen('dash'); } catch (x) {} } }
+    if (k === 'set') { if (!clickLab('설정')) { try { const el = document.getElementById('gCfg'); if (el) el.click(); else if (typeof showSetup === 'function') showSetup(true); } catch (x) {} } }
   });
   const dk = document.getElementById('hsDark');
   if (dk) dk.addEventListener('click', () => { document.body.classList.toggle('dark'); try { localStorage.setItem('hcg_dark', document.body.classList.contains('dark') ? '1' : '0'); } catch (x) {} });
