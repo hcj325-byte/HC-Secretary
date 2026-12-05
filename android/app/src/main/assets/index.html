@@ -3607,7 +3607,7 @@ html.ux-lock,html.ux-lock body{overflow:hidden}
 #lbList u[data-date]{display:inline-flex;align-items:center;min-height:32px}
 #aiSetup [hidden]{display:none!important}
 </style>
-<style>/*g287-lobby-eyes*/#lbList .ai-card .av-eyes-h{display:none!important}#lbList .ai-card .av-eyes{display:block!important}</style><style>/*hs-polish*/.ai-guide{margin:8px 0 14px;padding-left:18px;color:var(--muted);font:400 13px/1.6 var(--f-body)}.ai-guide li{margin:2px 0}.ai-info{margin:14px 0 10px;padding:12px 14px;border-radius:14px;background:var(--sunk,#f4f1ea);font:400 12px/1.55 var(--f-body);color:var(--muted)}.ai-info b{display:block;color:var(--ink);font-weight:700;margin-bottom:2px}.ai-info small{display:block;margin-top:2px}</style><style>.dm-hot{display:flex;gap:8px;padding:6px 12px}.dm-hot button{border:1px solid var(--rule-strong,#ddd);background:transparent;border-radius:999px;padding:6px 14px;font:600 13px var(--f-body);color:var(--ink)}</style></head>
+<style>/*g287-lobby-eyes*/#lbList .ai-card .av-eyes-h{display:none!important}#lbList .ai-card .av-eyes{display:block!important}</style><style>/*hs-polish*/.ai-guide{margin:8px 0 14px;padding-left:18px;color:var(--muted);font:400 13px/1.6 var(--f-body)}.ai-guide li{margin:2px 0}.ai-info{margin:14px 0 10px;padding:12px 14px;border-radius:14px;background:var(--sunk,#f4f1ea);font:400 12px/1.55 var(--f-body);color:var(--muted)}.ai-info b{display:block;color:var(--ink);font-weight:700;margin-bottom:2px}.ai-info small{display:block;margin-top:2px}</style><style>.dm-hot{display:flex;gap:8px;padding:6px 12px}.dm-hot button{border:1px solid var(--rule-strong,#ddd);background:transparent;border-radius:999px;padding:6px 14px;font:600 13px var(--f-body);color:var(--ink)}</style><style>.fin-h .up,.fin-hero .up{color:#d64545}.fin-h .dn,.fin-hero .dn{color:#2a6fdb}.fin-h .up small,.fin-h .dn small{display:block;font-size:11px}</style></head>
 <body class="ai-on game" data-view="ai">
 <div class="wrap">
   <header class="appbar">
@@ -13221,7 +13221,7 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
   const finStale = a => { if (!a) return true; const t = Date.parse(a); return !isFinite(t) || Date.now() - t > 5 * 864e5; };
   /* 평가 */
   function finVal(S = finSt()){ const fx = S.fx && +S.fx.p > 0 ? +S.fx.p : 0, rows = S.h.map(h => { const P = S.px[finKey(h)], px = P && +P.p > 0 ? +P.p : NaN, use = isFinite(px) ? px : +h.avg, usd = h.cur === 'USD', k = usd ? fx : 1;
-      return Object.assign({}, h, { px, use, est:!isFinite(px), asof:P ? P.asof : '', src:P ? P.src : '', stale:!P || finStale(P.asof), val:use * h.q * k, cost:+h.avg * h.q * k, nat:use * h.q, noFx:usd && !fx }); });
+      return Object.assign({}, h, { px, use, est:!isFinite(px), asof:P ? P.asof : '', src:P ? P.src : '', ch:P && isFinite(+P.ch) ? +P.ch : NaN, rt:P && isFinite(+P.rt) ? +P.rt : NaN, stale:!P || finStale(P.asof), val:use * h.q * k, cost:+h.avg * h.q * k, nat:use * h.q, noFx:usd && !fx }); });
     const cash = (+S.cash.KRW || 0) + (+S.cash.USD || 0) * fx, stock = rows.reduce((a, r) => a + (r.noFx ? 0 : r.val), 0), cost = rows.reduce((a, r) => a + (r.noFx ? 0 : r.cost), 0), tot = stock + cash;
     rows.forEach(r => { r.w = tot ? r.val / tot * 100 : 0; r.pl = r.cost ? (r.val - r.cost) / r.cost * 100 : NaN; });
     rows.sort((a, b) => b.val - a.val); const usd = rows.filter(r => r.cur === 'USD').reduce((a, r) => a + (r.noFx ? 0 : r.val), 0) + (+S.cash.USD || 0) * fx;
@@ -13239,35 +13239,27 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
   function finRw(kind, id, k0, line){ try { const S = finSt(), key = kind + ':' + id; if (S.rw[key]) return; S.rw[key] = Date.now(); const ks = Object.keys(S.rw); if (ks.length > 120) ks.slice(0, ks.length - 120).forEach(x => delete S.rw[x]); store.set(FIN, S);
       const k = KEYS.includes(k0) ? k0 : (chief() || KEYS[0]); if (!k || typeof aff4 !== 'function') return; aff4(k, 1); banner(`<b>${escH(nm(k))}</b> · “${escH(line)}” <small>(호감 +1)</small>`, 'ok'); } catch (e) {} }
   /* 시세 업데이트: Claude 웹 검색, JSON만 받고 검증 — 못 찾은 건 이전 값 유지 */
+  async function finNv(code, mk){ const u = mk === 'KR'
+      ? 'https://m.stock.naver.com/api/stock/' + encodeURIComponent(code) + '/basic'
+      : 'https://m.stock.naver.com/api/stock/' + encodeURIComponent(code) + '.O/basic';
+    const hd = { 'user-agent':'Mozilla/5.0', accept:'application/json' };
+    let raw = '', st = 0;
+    try { if (nativeOk()) { const x = await nativeReq('GET', u, hd, ''); st = x.status; raw = x.body; } else { const r = await fetch(u, { headers:hd }); st = r.status; raw = await r.text(); } } catch (e) { return null; }
+    if (st < 200 || st >= 300) return null;
+    let j = null; try { j = JSON.parse(raw); } catch (e) { return null; }
+    const p = finNum(j.closePrice || j.nowVal || j.price), ch = finNum(j.compareToPreviousClosePrice || j.changeVal || 0), rt = finNum(j.fluctuationsRatio || j.changeRate || 0);
+    if (!(p > 0)) return null; return { p, ch:isFinite(ch)?ch:0, rt:isFinite(rt)?rt:0, name:j.stockName || j.nm || '' }; }
+  async function finFx(){ const u = 'https://m.stock.naver.com/front-api/marketIndex/productDetail?category=exchange&reutersCode=FX_USDKRW';
+    try { const x = nativeOk() ? await nativeReq('GET', u, { accept:'application/json' }, '') : null; const raw = x ? x.body : ''; const j = JSON.parse(raw || '{}'); const p = finNum((j.result || j).closePrice || (j.result || j).nowVal); return p > 500 ? p : null; } catch (e) { return null; } }
   async function finUpdate(){ const S = finSt(), t = dkey(), U = S.upd.day === t ? S.upd : { day:t, n:0 }; if (!S.h.length) return banner('먼저 보유 종목을 넣어 주세요', 'ok');
-    const grokFin = (() => { try { return provOf(cfgRaw()) === 'grok'; } catch (x) { return false; } })(); if (!grokFin && !(typeof brProv === 'function' && brProv())) return banner('시세 자동 업데이트는 API 연결 후에 돼요 · 가격은 직접 입력할 수 있어요', 'ok');
     if (U.n >= FIN_UPD_MAX) return banner(`시세 업데이트는 하루 ${FIN_UPD_MAX}번까지예요`, 'ok'); if (finUpdate.busy) return; finUpdate.busy = 1; U.n++; S.upd = U; store.set(FIN, S); finRender();
-    const c = cfg(), list = [...new Map(S.h.map(h => [finKey(h), h])).values()].slice(0, 20), need = list.some(h => h.cur === 'USD') || +S.cash.USD > 0;
-    const sys = '너는 시세 확인 도우미다. 반드시 웹 검색으로 확인한 숫자만 쓴다. 추측·기억으로 채우지 말고, 확인 못 한 종목은 결과에서 뺀다. 출력은 설명 없이 JSON 객체 하나만.';
-    const q = `다음 종목의 가장 최근 정규장 종가를 웹 검색으로 확인해 JSON으로만 답해.\n${list.map(h => `- ${h.mk === 'KR' ? '한국거래소 종목코드 ' + h.t : '미국 티커 ' + h.t}${h.n ? ' (' + h.n + ')' : ''} → 키 "${finKey(h)}"`).join('\n')}${need ? '\n- 원/달러 환율 → 키 "FX:USDKRW"' : ''}\n형식: {"KR:005930":{"price":72000,"currency":"KRW","asof":"2026-11-25"}, ...} (price는 숫자, asof는 YYYY-MM-DD)`;
-    const hd = { 'content-type':'application/json', 'x-api-key':c.key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' };
-    const post = async body => { const url = 'https://api.anthropic.com/v1/messages', bs = JSON.stringify(body); try { const r = await fetch(url, { method:'POST', headers:hd, body:bs }); return { ok:r.ok, status:r.status, text:await r.text() }; } catch (e) { try { if (nativeOk()) { const x = await nativeReq('POST', url, hd, bs); return { ok:x.status >= 200 && x.status < 300, status:x.status, text:x.body }; } } catch (y) {} throw e; } };
-    let n = 0, miss = 0, err = '';
-    try { const msgs = [{ role:'user', content:q }]; let txt = '', searched = false;
-      if (grokFin) { const url = XAI + '/chat/completions', headers = { 'content-type':'application/json', authorization:'Bearer ' + c.key }, bs = JSON.stringify({ model:gModel(c), max_tokens:1200, temperature:0, messages:[{ role:'system', content:sys }, { role:'user', content:q }] });
-        let raw = '', status = 0; try { const r = await fetch(url, { method:'POST', headers, body:bs }); status = r.status; raw = await r.text(); } catch (e) { if (nativeOk()) { const x = await nativeReq('POST', url, headers, bs); status = x.status; raw = x.body; } else throw e; }
-        if (status >= 200 && status < 300) { try { const j = JSON.parse(raw); txt = String((((j.choices || [])[0] || {}).message || {}).content || ''); searched = true; } catch (e) { err = '응답을 읽지 못했어요'; } }
-        else err = status === 401 || status === 403 ? 'API 키를 확인해 주세요' : '시세를 받지 못했어요. 잠시 뒤 다시 해 주세요';
-      } else
-      for (let i = 0; i < 3; i++) { const r = await post(Object.assign({ model:'claude-sonnet-5-5', max_tokens:1500, system:sys, messages:msgs, tools:[{ type:'web_search_20250305', name:'web_search', max_uses:6 }] }));
-        if (!r.ok) { err = r.status === 401 ? 'API 키를 확인해 주세요' : '시세를 받지 못했어요. 잠시 뒤 다시 해 주세요'; break; }
-        let j = {}; try { j = JSON.parse(r.text || '{}'); } catch (e) { err = '응답을 읽지 못했어요'; break; } const cs = j.content || [];
-        if (cs.some(b => b.type === 'web_search_tool_result' || b.type === 'server_tool_use')) searched = true; cs.forEach(b => { if (b.type === 'text') txt += b.text || ''; });
-        if (j.stop_reason === 'pause_turn') { msgs.push({ role:'assistant', content:cs }); continue; } break; }
-      if (!err && !searched) err = '웹 검색 결과가 없어 시세를 바꾸지 않았어요';
-      if (!err) { const m = txt.match(/\{[\s\S]*\}/); let o = null; try { o = m ? JSON.parse(m[0]) : null; } catch (e) {} if (!o || typeof o !== 'object') err = '시세 형식을 읽지 못해 바꾸지 않았어요';
-        else { const T = finSt(), today = new Date(), ok = a => { const x = Date.parse(a); return isFinite(x) && x <= today.getTime() + 864e5 && today.getTime() - x < 40 * 864e5; };
-          list.forEach(h => { const k = finKey(h), v = o[k], p = v && finNum(v.price); if (v && p > 0 && ok(v.asof) && (!v.currency || String(v.currency).toUpperCase() === h.cur)) { T.px[k] = { p, asof:String(v.asof).slice(0, 10), src:'AI 웹 검색', at:Date.now() }; n++; } else miss++; });
-          const f = o['FX:USDKRW'], fp = f && finNum(f.price); if (need) { if (f && fp > 500 && fp < 3000 && ok(f.asof)) T.fx = { p:fp, asof:String(f.asof).slice(0, 10), src:'AI 웹 검색' }; else miss++; }
-          store.set(FIN, T); } } } catch (e) { err = '인터넷 연결을 확인해 주세요'; }
-    finUpdate.busy = 0; finRender(); banner(err ? err : `시세 ${n}건 업데이트${miss ? ` · ${miss}건은 확인 못 해 이전 값 유지` : ''}`, err ? 'err' : 'ok'); }
-  /* CSV 가져오기 */
-  const FIN_HD = { n:['종목명', '이름', '종목', 'name', 'stock', '상품명'], t:['종목코드', '코드', '티커', 'ticker', 'symbol', 'code'], q:['수량', '보유수량', '잔고수량', 'qty', 'quantity', 'shares'], avg:['평균단가', '매입단가', '평단', '평균매입가', 'avg', 'average', 'cost', 'avgcost'], cur:['통화', 'currency', 'ccy'], mk:['시장', 'market'] };
+    const list = [...new Map(S.h.map(h => [finKey(h), h])).values()].slice(0, 20); let n = 0, miss = 0;
+    try { const T = finSt();
+      for (const h of list) { const q = await finNv(String(h.t).trim(), h.mk); if (q) { T.px[finKey(h)] = { p:q.p, ch:q.ch, rt:q.rt, asof:t, src:'네이버', at:Date.now() }; n++; } else miss++; await new Promise(r => setTimeout(r, 180)); }
+      if (list.some(h => h.cur === 'USD') || +T.cash.USD > 0) { const fx = await finFx(); if (fx) T.fx = { p:fx, asof:t, src:'네이버' }; }
+      store.set(FIN, T); } catch (e) { miss++; }
+    finUpdate.busy = 0; finRender(); banner(n ? `시세 ${n}건 · 네이버${miss ? ` · ${miss}건 실패` : ''}` : '시세를 받지 못했어요. 종목코드를 확인해 주세요', n ? 'ok' : 'err'); }
+
   function finCsv(txt){ const lines = String(txt || '').replace(/^﻿/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean); if (!lines.length) return { rows:[], bad:0 };
     const dl = lines[0].includes('\t') ? '\t' : (lines[0].split(';').length > lines[0].split(',').length ? ';' : ','), split = l => { const o = []; let cur = '', qt = false; for (const ch of l) { if (ch === '"') qt = !qt; else if (ch === dl && !qt) { o.push(cur.trim()); cur = ''; } else cur += ch; } o.push(cur.trim()); return o; };
     const h0 = split(lines[0]).map(x => x.toLowerCase().replace(/\s/g, '')), map = {}; Object.entries(FIN_HD).forEach(([k, al]) => { const i = h0.findIndex(x => al.some(a => x === a.toLowerCase())); if (i >= 0) map[k] = i; });
@@ -13293,17 +13285,23 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
   function finBrief(){ try { const S = finSt(), us = [...new Set(S.h.filter(h => h.mk === 'US').map(h => String(h.t).toUpperCase()))].slice(0, 8); return us.length ? `\n플레이어가 직접 입력한 보유 미국 종목: ${us.join(', ')}. 이 종목들의 최근 종가와 눈에 띄는 뉴스가 검색으로 확인되면 맨 끝 "내 종목" 항목에 한 줄씩(확인 못 하면 생략). 매수·매도 의견은 쓰지 않는다.` : ''; } catch (e) { return ''; } }
   const FIN_SUG = { serin:'내 포트폴리오 리스크 점검해줘', yuna:'내 보유 종목 요즘 이슈 정리해줘', jian:'내 해외주식 세금 구조 알려줘', eunchae:'이번 달 가계부 정리해줘', monica:'내 목표 진행 상황 점검해줘', aoi:'내 자산 구성 정리해줘', rina:'내 포트폴리오 데이터 점검해줘', celine:'이번 달 이벤트 예산 짜줘' };
   /* 시트 UI */
-  let finTab = 'pf', finM = finMon(), finEdit = '', finCsvRows = null;
+  let finTab = 'dash', finM = finMon(), finEdit = '', finCsvRows = null;
   function finOpen(tab){ let sh = $('finSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'finSheet'; sh.className = 'mk-sheet'; sh.hidden = true; sh.innerHTML = '<div class="mk-card fin-card" role="dialog" aria-label="내 자산"><div class="mk-h"><b>💼 내 자산</b><button type="button" class="mk-x" aria-label="닫기">✕</button></div><nav class="fin-tabs" role="tablist"></nav><div class="mk-b fin-b"></div></div>'; document.body.appendChild(sh); finBind(sh); }
     if (tab) finTab = tab; sh.hidden = false; finRender(); }
   function finRender(){ const sh = $('finSheet'); if (!sh || sh.hidden) return; const S = finSt(), V = finVal(S);
-    sh.querySelector('.fin-tabs').innerHTML = [['pf', '포트폴리오'], ['bud', '가계부'], ['goal', '목표']].map(([k, t]) => `<button type="button" role="tab" aria-selected="${finTab === k}" class="${finTab === k ? 'on' : ''}" data-fin="tab:${k}">${t}</button>`).join('');
+    sh.querySelector('.fin-tabs').innerHTML = [['dash', '대시보드'], ['pf', '포트폴리오'], ['bud', '가계부'], ['goal', '목표']].map(([k, t]) => `<button type="button" role="tab" aria-selected="${finTab === k}" class="${finTab === k ? 'on' : ''}" data-fin="tab:${k}">${t}</button>`).join('');
     const b = sh.querySelector('.fin-b'), priv = '<p class="fin-priv">🔒 내 자산 정보는 이 기기에만 저장돼요. 업무 질문을 할 때만 요약이 연결한 AI에 전달돼요.</p>';
-    b.innerHTML = (finTab === 'pf' ? finPfHTML(S, V) : finTab === 'bud' ? finBudHTML(S) : finGoalHTML(S, V)) + priv + `<details class="fin-dt fin-io"><summary>백업 · 가져오기 · 지우기</summary><div class="fin-row"><button type="button" data-fin="exp">내보내기(JSON 복사)</button><button type="button" data-fin="clear" class="fin-danger">모두 지우기</button></div><textarea id="finIo" rows="3" placeholder="백업한 JSON을 붙여넣고 가져오기"></textarea><button type="button" data-fin="imp">가져오기</button></details>`; }
+    b.innerHTML = (finTab === 'dash' ? finDashHTML(S, V) : finTab === 'pf' ? finPfHTML(S, V) : finTab === 'bud' ? finBudHTML(S) : finGoalHTML(S, V)) + priv + `<details class="fin-dt fin-io"><summary>백업 · 가져오기 · 지우기</summary><div class="fin-row"><button type="button" data-fin="exp">내보내기(JSON 복사)</button><button type="button" data-fin="clear" class="fin-danger">모두 지우기</button></div><textarea id="finIo" rows="3" placeholder="백업한 JSON을 붙여넣고 가져오기"></textarea><button type="button" data-fin="imp">가져오기</button></details>`; }
   function finDonut(V){ const C = ['var(--sec,#2F6F5E)', '#C9824A', '#6C7FB0', '#B05C7A', '#7A9A55', '#9A8F86'], parts = V.rows.slice(0, 5).map(r => [r.n, r.val]).concat(V.rows.length > 5 ? [['기타', V.rows.slice(5).reduce((a, r) => a + r.val, 0)]] : []).concat(V.cash ? [['현금', V.cash]] : []).filter(x => x[1] > 0);
     const tot = parts.reduce((a, x) => a + x[1], 0); if (!tot) return ''; let off = 0; const R = 15.9155;
     return `<div class="fin-dn"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="${R}" fill="none" stroke="var(--rule,#e5e5e5)" stroke-width="6"/>${parts.map((x, i) => { const p = x[1] / tot * 100, s = `<circle cx="21" cy="21" r="${R}" fill="none" stroke="${x[0] === '현금' ? '#B9C2BE' : C[i % C.length]}" stroke-width="6" stroke-dasharray="${p.toFixed(2)} ${(100 - p).toFixed(2)}" stroke-dashoffset="${(25 - off).toFixed(2)}"/>`; off += p; return s; }).join('')}</svg><ul>${parts.map((x, i) => `<li><i style="background:${x[0] === '현금' ? '#B9C2BE' : C[i % C.length]}"></i>${escH(x[0])}<b>${(x[1] / tot * 100).toFixed(0)}%</b></li>`).join('')}</ul></div>`; }
-  function finPfHTML(S, V){ const t = dkey(), U = S.upd.day === t ? S.upd.n : 0, d = s => s ? s.slice(5).replace('-', '/') : '';
+  
+  function finDashHTML(S, V){ const rows = (V.rows || []).slice().sort((a, b) => Math.abs(b.rt || 0) - Math.abs(a.rt || 0));
+    const day = rows.reduce((a, r) => a + (isFinite(r.ch) ? r.ch * r.q * (r.cur === 'USD' && S.fx && S.fx.p ? S.fx.p : 1) : 0), 0);
+    const hero = `<div class="fin-hero"><small>오늘 변동 (보유 주식)</small><b class="${day > 0 ? 'up' : day < 0 ? 'dn' : ''}">${day > 0 ? '+' : ''}${finW(day)}</b><span>총 평가 ${finW(V.tot)} · 평가손익 ${finW(V.pl)} (${finPct(V.plp)})</span><em>시세 출처 네이버 · 장중은 현재가, 마감 후는 종가</em></div>`;
+    const list = rows.length ? rows.map(r => { const rt = isFinite(r.rt) ? r.rt : 0, up = rt > 0, dn = rt < 0; return `<div class="fin-h"><span class="fin-n"><b>${escH(r.n || r.t)}</b><small>${escH(r.t)} · ${finP(r.use, r.cur)}${r.src ? ' · ' + escH(r.src) : ''}</small></span><span class="${up ? 'up' : dn ? 'dn' : ''}">${up ? '+' : ''}${isFinite(r.rt) ? r.rt.toFixed(2) : '-'}%<small>${isFinite(r.ch) ? (r.ch > 0 ? '+' : '') + finP(r.ch, r.cur) : ''}</small></span></div>`; }).join('') : '<div class="fin-empty"><b>아직 종목이 없어요</b><small>포트폴리오에서 종목을 넣으면 여기 변동이 보여요.</small></div>';
+    return hero + `<div class="fin-row"><button type="button" class="fin-pri" data-fin="upd">시세 새로고침</button></div>` + list; }
+function finPfHTML(S, V){ const t = dkey(), U = S.upd.day === t ? S.upd.n : 0, d = s => s ? s.slice(5).replace('-', '/') : '';
     const hero = `<div class="fin-hero"><small>총 평가 (주식 + 현금)</small><b>${finW(V.tot)}</b><span class="${V.pl > 0 ? 'up' : V.pl < 0 ? 'dn' : ''}">평가손익 ${finW(V.pl)} · ${finPct(V.plp)}</span><em>${V.asof ? '시세 ' + d(V.asof) + ' 기준' : '시세 미입력 · 평균단가 기준'}${(() => { try { return provOf(cfgRaw()) === 'grok' ? ' · Grok 시세는 추정' : ''; } catch (x) { return ''; } })()}${V.noFx ? ' · 환율을 넣어야 달러 자산이 합산돼요' : ''}</em>
       <div class="fin-row"><button type="button" class="fin-pri" data-fin="upd"${finUpdate.busy ? ' disabled' : ''}>${finUpdate.busy ? '시세 확인 중…' : '시세 업데이트'} <small>${U}/${FIN_UPD_MAX}</small></button><label class="fin-fx">환율 <input inputmode="decimal" data-fin-in="fx" value="${S.fx ? S.fx.p : ''}" placeholder="1,390"></label></div></div>`;
     const empty = !S.h.length ? `<div class="fin-empty"><b>아직 자산이 없어요</b><small>종목이나 현금을 넣으면 평가액이 계산되고, 비서들이 함께 챙겨요. 시세는 직접 입력이 가장 정확해요.</small>${!finHas(S) ? '<button type="button" data-fin="demo">예시 데이터로 체험</button>' : ''}</div>` : '';
