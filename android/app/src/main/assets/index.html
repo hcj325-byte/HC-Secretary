@@ -29676,13 +29676,15 @@ if (!canStore) banner('이 브라우저는 데이터를 보관할 수 없어 새
 try {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-bn]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
     const k = b.dataset.bn;
     document.querySelectorAll('.bnav button').forEach(x => x.classList.toggle('on', x === b));
-    const clickLab = lab => { const n = document.getElementById('uxNav'); if (!n) return false; const btn = [...n.querySelectorAll('button')].find(x => (x.textContent || '').replace(/\s+/g,' ').includes(lab)); if (btn) { btn.click(); return true; } return false; };
-    if (k === 'lobby') { try { document.body.dataset.view = 'ai'; ['dmSheet','finSheet','aiSet','aiSetup'].forEach(id => { const s = document.getElementById(id); if (s) s.hidden = true; }); const L = document.getElementById('aiLobby'); if (L) L.hidden = false; } catch (x) {} }
-    if (k === 'dm') { if (!clickLab('개인톡')) { try { dmSheet(''); } catch (x) {} } }
-    if (k === 'fin') { if (!clickLab('내 자산')) { try { finOpen('dash'); } catch (x) {} } }
-    if (k === 'set') { if (!clickLab('설정')) { try { const el = document.getElementById('gCfg'); if (el) el.click(); else if (typeof showSetup === 'function') showSetup(true); } catch (x) {} } }
+    const show = id => { const s = document.getElementById(id); if (s) { s.hidden = false; s.style.display = ''; } };
+    const hide = id => { const s = document.getElementById(id); if (s) s.hidden = true; };
+    if (k === 'lobby') { try { document.body.dataset.view = 'ai'; ['dmSheet','finSheet','aiSet','aiSetup'].forEach(hide); const L = document.getElementById('aiLobby'); if (L) L.hidden = false; } catch (x) {} }
+    if (k === 'dm') { try { dmSheet(''); show('dmSheet'); } catch (x) { try { const btn = document.querySelector('[data-dm368open],.ai-fin-open'); if (btn) btn.click(); } catch (y) {} } }
+    if (k === 'fin') { try { finOpen('dash'); show('finSheet'); } catch (x) { try { const btn = document.querySelector('[data-fin271="open"]'); if (btn) btn.click(); } catch (y) {} } }
+    if (k === 'set') { try { const el = document.getElementById('gCfg'); if (el) el.click(); else if (typeof showSetup === 'function') showSetup(true); } catch (x) {} }
   });
   const up = document.getElementById('hsUpd'); if (up) up.addEventListener('click', () => { try { if (window.HCNative && HCNative.checkUpdate) HCNative.checkUpdate(); else alert('이 버전에서는 앱을 다시 설치해 주세요'); } catch (x) {} });
   const dk = document.getElementById('hsDark');
