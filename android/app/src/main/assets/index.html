@@ -3630,35 +3630,6 @@ body{padding-bottom:72px}
 @keyframes td{50%{opacity:.3;transform:translateY(-2px)}}
 body.dark{--paper:#16181d;--ink:#eee;--ink-soft:#aaa;--rule:#2a2d33;--sec:#6bb89a;background:#121418;color:#eee}
 body.dark .bnav,body.dark .mk-card,body.dark .appbar{background:#1c1f25;color:#eee}
-</style><style id="fin-ui">
-.fin-card{border-radius:20px}
-.fin-tabs{margin:8px 16px 12px;padding:4px;gap:6px}
-.fin-tabs button{min-height:44px;font-size:13px;border-radius:10px}
-.fin-tabs button.on{background:var(--sec,#2F6F5E);color:#fff;box-shadow:none}
-.fin-grid{grid-template-columns:1fr 1fr;gap:10px}
-.fin-grid label{gap:6px;font-size:12px}
-.fin-grid input,.fin-grid select{min-height:44px;font-size:15px;border-radius:12px}
-.fin-pri,.fin-row button{min-height:44px;border-radius:12px;font-weight:700}
-.fin-dt{padding:4px 12px 10px;margin:10px 0;background:var(--sunk,#f7f7f5)}
-.fin-dt summary{min-height:44px;display:flex;align-items:center;font-weight:700}
-.fd-cards{grid-template-columns:1fr 1fr;gap:10px}
-.fd-c{padding:14px 12px;border-radius:16px}
-.fd-c b{font-size:18px}
-.fin-hero{padding:16px;border-radius:18px;margin-bottom:12px}
-.fin-hero>b{font-size:28px}
-.fin-b{padding:4px 16px 24px}
-</style><style id="ship-r1">
-.mk-sheet{z-index:90}
-.bnav{z-index:70}
-#hsDash{z-index:71;bottom:calc(72px + env(safe-area-inset-bottom,0px))}
-body.chat-on .bnav,body.chat-on #hsDash{display:none}
-.bnav button{min-height:48px}
-.mk-sheet .mk-card{max-height:92dvh;overflow:auto}
-</style><style id="ship-r3">
-.bnav{box-shadow:0 -6px 20px rgba(0,0,0,.06)}
-.mk-none{padding:36px 20px;line-height:1.5}
-#hsDash{font-size:13px;letter-spacing:-.01em}
-body.sheet-on .bnav,body.sheet-on #hsDash{visibility:hidden}
 </style><style id="ship-r4">
 .bnav button span{font-size:11px;font-weight:700}
 .bnav button.on{font-weight:800}
@@ -29712,38 +29683,36 @@ if (!canStore) banner('이 브라우저는 데이터를 보관할 수 없어 새
 <ellipse cx="180" cy="120" rx="200" ry="110" fill="url(#bg_xmas_party_warm)"/>
 <rect x="-40" y="-40" width="440" height="320" fill="url(#bg_xmas_party_vig)" pointer-events="none"/></svg></template>
 <!--g313-art--><!--g327-art--><!--g333-mark-->
-  <script>
-try { document.addEventListener('click', e => { const t=e.target; if (!t || !t.id) return;
-    if (t.id==='hsExp') { const o={}; for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if (k && k.indexOf('hcg_')===0) { try { o[k]=JSON.parse(localStorage.getItem(k)); } catch(x){ o[k]=localStorage.getItem(k); } } } const ta=$('hsIo'); if (ta) ta.value=JSON.stringify(o); try { navigator.clipboard.writeText(ta.value); } catch(x){} banner('전체 백업을 복사했어요.','ok'); }
-    if (t.id==='hsImp') { const ta=$('hsIo'); let o=null; try { o=JSON.parse(ta&&ta.value||''); } catch(x){} if (!o || typeof o!=='object') return banner('JSON 형식이 아니에요.','err'); Object.keys(o).forEach(k => { if (k.indexOf('hcg_')===0) localStorage.setItem(k, JSON.stringify(o[k])); }); banner('가져왔어요. 앱을 다시 열어 주세요.','ok'); }
-  }); } catch(e) {}
-</script>
-<button type="button" id="hsNavHide" aria-label="하단 탭 숨기기">⌄</button><button type="button" id="hsDash" style="position:fixed;right:14px;bottom:78px;z-index:81;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:#2F6F5E;color:#fff;font:700 13px sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.15)">대시보드</button><nav class="bnav" aria-label="하단 메뉴"><button type="button" data-bn="lobby"><i>⌂</i><span>비서실</span></button><button type="button" data-bn="dm"><i>💬</i><span>메신저</span></button><button type="button" data-bn="fin"><i>💼</i><span>자산</span></button><button type="button" data-bn="set"><i>⚙</i><span>설정</span></button></nav>
+<nav class="bnav" aria-label="하단 메뉴">
+  <button type="button" data-bn="lobby"><i>⌂</i><span>비서실</span></button>
+  <button type="button" data-bn="dm"><i>💬</i><span>메신저</span></button>
+  <button type="button" data-bn="fin"><i>💼</i><span>자산</span></button>
+  <button type="button" data-bn="set"><i>⚙</i><span>설정</span></button>
+</nav>
+<style>
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;height:calc(56px + env(safe-area-inset-bottom,0px));padding:6px 4px calc(4px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e6e6e2;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
+.bnav button{flex:1;min-height:48px;border:0;background:none;color:#666;font:600 11px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bnav button.on{color:#2F6F5E}
+.bnav i{font-style:normal;font-size:18px}
+.mk-sheet{z-index:90!important}
+</style>
 <script>
-try {
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-bn]'); if (!b) return;
-    e.preventDefault(); e.stopPropagation();
-    const k = b.dataset.bn;
-    document.querySelectorAll('.bnav button').forEach(x => x.classList.toggle('on', x === b));
-    const show = id => { const s = document.getElementById(id); if (s) { s.hidden = false; s.style.display = ''; } };
-    const hide = id => { const s = document.getElementById(id); if (s) s.hidden = true; };
-    try { const chat = document.getElementById('aiEpi'); document.body.classList.toggle('chat-on', !!(chat && !chat.hidden)); } catch (x) {}
-    if (k === 'lobby') { document.body.classList.remove('sheet-on'); try { document.body.dataset.view = 'ai'; ['dmSheet','finSheet','aiSet','aiSetup'].forEach(hide); const L = document.getElementById('aiLobby'); if (L) L.hidden = false; } catch (x) {} }
-    if (k === 'dm') { document.body.classList.add('sheet-on'); try { if (typeof dmSheet==='function') dmSheet(''); show('dmSheet'); } catch (x) {}
-      if (!document.getElementById('dmSheet') || document.getElementById('dmSheet').hidden) { const btn=[...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('개인톡')); if (btn) btn.click(); } }
-    if (k === 'fin') { document.body.classList.add('sheet-on'); try { if (typeof finOpen==='function') finOpen('dash'); show('finSheet'); } catch (x) {}
-      if (!document.getElementById('finSheet') || document.getElementById('finSheet').hidden) { const btn=document.querySelector('[data-fin271="open"]')||[...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('내 자산')); if (btn) btn.click(); } }
-    const nh = document.getElementById('hsNavHide');
-    if (nh && !nh.__w) { nh.__w = 1; nh.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); document.body.classList.toggle('nav441off'); nh.textContent = document.body.classList.contains('nav441off') ? '⌃' : '⌄'; try { localStorage.setItem('hcg_navhide', document.body.classList.contains('nav441off') ? '1' : '0'); } catch (x) {} }); if (localStorage.getItem('hcg_navhide') === '1') { document.body.classList.add('nav441off'); nh.textContent = '⌃'; } }
-    const dash = document.getElementById('hsDash'); if (dash && !dash.__w) { dash.__w = 1; dash.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); try { document.body.classList.add('sheet-on'); finOpen('dash'); const s = document.getElementById('finSheet'); if (s) s.hidden = false; } catch (x) { alert('대시보드를 열지 못했어요'); } }); }
-    if (k === 'set') { try { const el = document.getElementById('gCfg'); if (el) el.click(); else if (typeof showSetup === 'function') showSetup(true); } catch (x) {} }
+(function(){
+  function openFin(){ try { if (typeof finOpen==='function') finOpen('dash'); var s=document.getElementById('finSheet'); if(s){ s.hidden=false; s.style.display=''; } } catch(e){ alert('자산을 열지 못했어요'); } }
+  function openDm(){ try { if (typeof dmSheet==='function') dmSheet(''); var s=document.getElementById('dmSheet'); if(s){ s.hidden=false; s.style.display=''; } } catch(e){ alert('메신저를 열지 못했어요'); } }
+  function openSet(){ try { var el=document.getElementById('gCfg'); if(el) el.click(); else if (typeof showSetup==='function') showSetup(true); } catch(e){ alert('설정을 열지 못했어요'); } }
+  function openLobby(){ try { document.body.dataset.view='ai'; ['dmSheet','finSheet','aiSet','aiSetup'].forEach(function(id){ var s=document.getElementById(id); if(s) s.hidden=true; }); var L=document.getElementById('aiLobby'); if(L) L.hidden=false; } catch(e){} }
+  document.addEventListener('click', function(e){
+    var b=e.target.closest && e.target.closest('[data-bn]'); if(!b) return;
+    e.preventDefault();
+    document.querySelectorAll('.bnav button').forEach(function(x){ x.classList.toggle('on', x===b); });
+    var k=b.getAttribute('data-bn');
+    if(k==='lobby') openLobby();
+    if(k==='dm') openDm();
+    if(k==='fin') openFin();
+    if(k==='set') openSet();
   });
-  const up = document.getElementById('hsUpd'); if (up) up.addEventListener('click', () => { try { if (window.HCNative && HCNative.checkUpdate) HCNative.checkUpdate(); else alert('이 버전에서는 앱을 다시 설치해 주세요'); } catch (x) {} });
-  const dk = document.getElementById('hsDark');
-  if (dk) dk.addEventListener('click', () => { document.body.classList.toggle('dark'); try { localStorage.setItem('hcg_dark', document.body.classList.contains('dark') ? '1' : '0'); } catch (x) {} });
-  if (localStorage.getItem('hcg_dark') === '1') document.body.classList.add('dark');
-} catch (e) {}
+})();
 </script>
 </body>
 </html>
