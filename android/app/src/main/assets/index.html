@@ -3625,6 +3625,23 @@ body{padding-bottom:72px}
 @keyframes td{50%{opacity:.3;transform:translateY(-2px)}}
 body.dark{--paper:#16181d;--ink:#eee;--ink-soft:#aaa;--rule:#2a2d33;--sec:#6bb89a;background:#121418;color:#eee}
 body.dark .bnav,body.dark .mk-card,body.dark .appbar{background:#1c1f25;color:#eee}
+</style><style id="fin-ui">
+.fin-card{border-radius:20px}
+.fin-tabs{margin:8px 16px 12px;padding:4px;gap:6px}
+.fin-tabs button{min-height:44px;font-size:13px;border-radius:10px}
+.fin-tabs button.on{background:var(--sec,#2F6F5E);color:#fff;box-shadow:none}
+.fin-grid{grid-template-columns:1fr 1fr;gap:10px}
+.fin-grid label{gap:6px;font-size:12px}
+.fin-grid input,.fin-grid select{min-height:44px;font-size:15px;border-radius:12px}
+.fin-pri,.fin-row button{min-height:44px;border-radius:12px;font-weight:700}
+.fin-dt{padding:4px 12px 10px;margin:10px 0;background:var(--sunk,#f7f7f5)}
+.fin-dt summary{min-height:44px;display:flex;align-items:center;font-weight:700}
+.fd-cards{grid-template-columns:1fr 1fr;gap:10px}
+.fd-c{padding:14px 12px;border-radius:16px}
+.fd-c b{font-size:18px}
+.fin-hero{padding:16px;border-radius:18px;margin-bottom:12px}
+.fin-hero>b{font-size:28px}
+.fin-b{padding:4px 16px 24px}
 </style></head>
 <body class="ai-on game" data-view="ai">
 <div class="wrap">
@@ -13352,7 +13369,7 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
     const rows = V.rows.map(r => finEdit === r.id ? `<div class="fin-h edit" data-id="${r.id}"><b>${escH(r.n)} <small>${escH(r.t)}</small></b><div class="fin-grid"><label>수량<input inputmode="decimal" data-e="q" value="${r.q}"></label><label>평균단가<input inputmode="decimal" data-e="avg" value="${r.avg}"></label><label>현재가(직접)<input inputmode="decimal" data-e="px" value="${isFinite(r.px) ? r.px : ''}" placeholder="${r.cur}"></label></div><div class="fin-row"><button type="button" class="fin-pri" data-fin="save:${r.id}">저장</button><button type="button" data-fin="cancel">취소</button><button type="button" class="fin-danger" data-fin="del:${r.id}">삭제</button></div></div>`
       : `<button type="button" class="fin-h" data-fin="edit:${r.id}"><span class="fin-n"><b>${escH(r.n)}</b><small>${escH(r.t)} · ${r.q.toLocaleString('ko-KR')}주 · 평단 ${finP(r.avg, r.cur)}</small></span><span class="fin-v"><b>${r.noFx ? finP(r.nat, r.cur) : finW(r.val)}</b><small class="${r.pl > 0 ? 'up' : r.pl < 0 ? 'dn' : ''}">${r.est ? '시세 없음' : finPct(r.pl)} · ${r.w.toFixed(1)}%</small></span><i class="fin-bar" style="--w:${Math.min(100, r.w).toFixed(1)}%"></i>${r.est ? '' : r.stale ? `<em class="fin-st">${d(r.asof)} · 오래됨</em>` : ''}</button>`).join('');
     const top = V.top && V.top.w >= 40 && V.rows.length ? `<p class="fin-warn">⚠️ ${escH(V.top.n)} 비중 ${V.top.w.toFixed(0)}% — 한 종목 쏠림이 큰 편이에요(정보 알림)</p>` : '';
-    const add = `<details class="fin-dt"${S.h.length ? '' : ' open'}><summary>＋ 종목 추가</summary><div class="fin-grid"><label>시장<select data-a="mk"><option value="KR">국내</option><option value="US">미국</option></select></label><label>종목코드·티커<input data-a="t" placeholder="005930 / AAPL"></label><label>종목명<input data-a="n" placeholder="삼성전자"></label><label>수량<input inputmode="decimal" data-a="q" placeholder="10"></label><label>평균단가<input inputmode="decimal" data-a="avg" placeholder="70000 / 180.5"></label></div><button type="button" class="fin-pri" data-fin="add">추가</button></details>`;
+    const add = `<details class="fin-dt"${S.h.length ? '' : ' open'}><summary>＋ 종목 추가</summary><p style="margin:4px 0 8px;font:500 12px var(--f-body);color:var(--ink-2,#666)">코드와 수량, 평균단가만 넣으면 됩니다.</p><div class="fin-grid"><label>시장<select data-a="mk"><option value="KR">국내</option><option value="US">미국</option></select></label><label>종목코드·티커<input data-a="t" placeholder="005930 / AAPL"></label><label>종목명<input data-a="n" placeholder="삼성전자"></label><label>수량<input inputmode="decimal" data-a="q" placeholder="10"></label><label>평균단가<input inputmode="decimal" data-a="avg" placeholder="70000 / 180.5"></label></div><button type="button" class="fin-pri" data-fin="add">추가</button></details>`;
     const csv = `<details class="fin-dt"><summary>증권사 CSV 붙여넣기</summary><small class="fin-hint">머리글 예: 종목명, 종목코드, 수량, 평균단가, 통화 (순서 무관 · name,ticker,qty,avg,currency도 OK)</small><textarea id="finCsv" rows="4" placeholder="종목명,종목코드,수량,평균단가\n삼성전자,005930,10,70000\nApple,AAPL,3,180"></textarea><div class="fin-row"><input type="file" id="finCsvF" accept=".csv,.txt,text/csv"><button type="button" data-fin="csvp">미리보기</button></div>${finCsvRows ? `<div class="fin-pv"><b>${finCsvRows.rows.length}종목 인식${finCsvRows.bad ? ` · ${finCsvRows.bad}줄 건너뜀` : ''}</b><ul>${finCsvRows.rows.slice(0, 20).map(r => `<li>${escH(r.n)} <small>${escH(r.t)} · ${r.mk}</small> ${r.q}주 · ${finP(r.avg, r.cur)}</li>`).join('')}</ul><div class="fin-row"><button type="button" class="fin-pri" data-fin="csva:add"${finCsvRows.rows.length ? '' : ' disabled'}>추가(같은 종목 합침)</button><button type="button" data-fin="csva:rep"${finCsvRows.rows.length ? '' : ' disabled'}>전체 교체</button></div></div>` : ''}</details>`;
     const cash = `<details class="fin-dt"><summary>현금 · 예수금</summary><div class="fin-grid"><label>원화<input inputmode="decimal" data-fin-in="cashK" value="${+S.cash.KRW || ''}" placeholder="5,000,000"></label><label>달러<input inputmode="decimal" data-fin-in="cashU" value="${+S.cash.USD || ''}" placeholder="1200"></label></div></details>`;
     return hero + `<p class="fin-disc">비서들은 정리·계산·알림만 해요. 매수·매도 권유나 수익 보장은 하지 않아요.</p>` + finDonut(V) + top + empty + (rows ? `<div class="fin-list">${rows}</div>` : '') + add + cash + csv + (S.demo ? '<button type="button" class="fin-link" data-fin="undemo">예시 데이터 지우기</button>' : '') + (S.h.length ? `<button type="button" class="fin-ask" data-fin="ask:${KEYS.includes('serin') ? 'serin' : chief() || KEYS[0]}:내 포트폴리오 리스크 점검해줘">💬 ${escH(nm(KEYS.includes('serin') ? 'serin' : chief() || KEYS[0]))}에게 점검받기</button>` : ''); }
