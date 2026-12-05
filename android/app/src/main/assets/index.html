@@ -12792,8 +12792,12 @@ ${who()}님께 매일 아침 올리는 "오늘의 미장 브리핑"을 쓴다. �
     const n = B0.day === t ? (B0.n || 0) : 0; if (manual && n >= 3) { banner('미장 브리핑 다시 받기는 하루 3번까지예요(실패한 시도는 세지 않아요)', 'ok'); return; }
     const ch = brChief(), c = cfg(), d = new Date(), now = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일 ${hm4(d)}`;
     store.set(BR4, Object.assign({}, B0.day === t ? B0 : {}, { day:t, busy:Date.now(), n, open:manual ? 1 : 0 })); rf4();
-    try { const raw = cfgRaw(), useGrok = (raw.prov === 'grok') || !!(raw.xkey); if (useGrok) {
-      const xkey = (raw.xkey || c.xkey || c.key || '').trim(), model = (typeof gModel === 'function' ? gModel(c) : 'grok-4.20-0309-non-reasoning');
+    try { const raw = cfgRaw();
+      const boxKey = (document.getElementById('aiXKey') && document.getElementById('aiXKey').value || '').trim();
+      const anyKey = (raw.xkey || boxKey || raw.key || c.xkey || c.key || '').trim();
+      const useGrok = raw.prov === 'grok' || !!raw.xkey || anyKey.indexOf('xai-') === 0 || !!boxKey;
+      if (useGrok) {
+      const xkey = anyKey, model = (typeof gModel === 'function' ? gModel(raw) : 'grok-4.20-0309-non-reasoning');
       const sysx = BR_SYS(ch, now) + (typeof finBrief === 'function' ? finBrief() : '') + '\n답은 한국어 마크다운으로. 확인 못 한 숫자는 "확인 필요"라고 적는다.';
       const body = JSON.stringify({ model, messages:[{ role:'system', content:sysx }, { role:'user', content:`오늘(${now}) 아침 미장·국장 브리핑을 부탁해요. 가장 최근에 마감한 미국 정규장과 오늘 국장 기준으로, 확인된 숫자만 쓰고 불확실하면 확인 필요라고 적어 주세요.` }], max_tokens:2500 });
       const hd = { 'content-type':'application/json', 'authorization':'Bearer ' + xkey };
@@ -29672,7 +29676,7 @@ if (!canStore) banner('이 브라우저는 데이터를 보관할 수 없어 새
     if (t.id==='hsExp') { const o={}; for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if (k && k.indexOf('hcg_')===0) { try { o[k]=JSON.parse(localStorage.getItem(k)); } catch(x){ o[k]=localStorage.getItem(k); } } } const ta=$('hsIo'); if (ta) ta.value=JSON.stringify(o); try { navigator.clipboard.writeText(ta.value); } catch(x){} banner('전체 백업을 복사했어요.','ok'); }
     if (t.id==='hsImp') { const ta=$('hsIo'); let o=null; try { o=JSON.parse(ta&&ta.value||''); } catch(x){} if (!o || typeof o!=='object') return banner('JSON 형식이 아니에요.','err'); Object.keys(o).forEach(k => { if (k.indexOf('hcg_')===0) localStorage.setItem(k, JSON.stringify(o[k])); }); banner('가져왔어요. 앱을 다시 열어 주세요.','ok'); }
   }); } catch(e) {}
-<nav class="bnav" aria-label="하단 메뉴"><button type="button" data-bn="lobby"><i>⌂</i><span>비서실</span></button><button type="button" data-bn="dm"><i>💬</i><span>메신저</span></button><button type="button" data-bn="fin"><i>💼</i><span>자산</span></button><button type="button" data-bn="set"><i>⚙</i><span>설정</span></button></nav>
+<button type="button" id="hsDash" style="position:fixed;right:14px;bottom:78px;z-index:81;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:#2F6F5E;color:#fff;font:700 13px sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.15)">대시보드</button><nav class="bnav" aria-label="하단 메뉴"><button type="button" data-bn="lobby"><i>⌂</i><span>비서실</span></button><button type="button" data-bn="dm"><i>💬</i><span>메신저</span></button><button type="button" data-bn="fin"><i>💼</i><span>자산</span></button><button type="button" data-bn="set"><i>⚙</i><span>설정</span></button></nav>
 try {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-bn]'); if (!b) return;
@@ -29684,6 +29688,7 @@ try {
     if (k === 'lobby') { try { document.body.dataset.view = 'ai'; ['dmSheet','finSheet','aiSet','aiSetup'].forEach(hide); const L = document.getElementById('aiLobby'); if (L) L.hidden = false; } catch (x) {} }
     if (k === 'dm') { try { dmSheet(''); show('dmSheet'); } catch (x) { try { const btn = document.querySelector('[data-dm368open],.ai-fin-open'); if (btn) btn.click(); } catch (y) {} } }
     if (k === 'fin') { try { finOpen('dash'); show('finSheet'); } catch (x) { try { const btn = document.querySelector('[data-fin271="open"]'); if (btn) btn.click(); } catch (y) {} } }
+    const dash = document.getElementById('hsDash'); if (dash && !dash.__w) { dash.__w = 1; dash.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); try { finOpen('dash'); const s = document.getElementById('finSheet'); if (s) s.hidden = false; } catch (x) { alert('대시보드를 열지 못했어요'); } }); }
     if (k === 'set') { try { const el = document.getElementById('gCfg'); if (el) el.click(); else if (typeof showSetup === 'function') showSetup(true); } catch (x) {} }
   });
   const up = document.getElementById('hsUpd'); if (up) up.addEventListener('click', () => { try { if (window.HCNative && HCNative.checkUpdate) HCNative.checkUpdate(); else alert('이 버전에서는 앱을 다시 설치해 주세요'); } catch (x) {} });
